@@ -21,3 +21,11 @@ Buka [localhost:8000/docs/](http://localhost:8000/docs/).
 ## GitHub Pages
 
 Situs menggunakan folder `docs/` pada branch `main`. Di **Settings → Pages**, pilih **Deploy from a branch**, branch **main**, lalu folder **/docs**. Setelah deploy selesai, buka [situs GitHub Pages](https://khaaalila.github.io/formasi-cpns-2026/).
+
+## Cara membaca filter lanjutan
+
+- **Formasi khusus** mencakup tiga kategori BKN, yaitu penyandang disabilitas, lulusan terbaik, dan putra/putri Papua.
+- **Tes bahasa Inggris** ditandai dari teks persyaratan setiap baris dan penanda wajib BKN. “Tes Inggris tidak tercantum di BKN” berarti snapshot tidak menyebutkan tes tersebut. Periksa pengumuman instansi untuk ketentuan lengkap.
+- **Kisaran penghasilan** mencocokkan interval yang beririsan, termasuk batas yang sama. Formasi tanpa data penghasilan tetap tampil ketika kedua batas kosong.
+
+Jalankan uji snapshot dan aturan filter dengan `node --test tests/snapshot.test.mjs`.

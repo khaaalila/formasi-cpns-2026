@@ -1,3 +1,5 @@
+import { englishRequirement, matchesIncome, matchesType } from './criteria.mjs';
+
 const messages = {
   id: {
     title: 'Temukan formasi CASN 2026',
@@ -18,7 +20,14 @@ const messages = {
     years: 'tahun', missing: 'Tidak tersedia', required: 'Wajib', optionalItem: 'Opsional',
     empty: 'Tidak ada formasi yang cocok. Coba ubah pencarian atau reset filter.',
     emptySaved: 'Belum ada formasi yang disimpan.', remove: 'Hapus filter', page: 'Halaman', of: 'dari',
-    minimum: 'Minimum', maximum: 'Maksimum'
+    minimum: 'Minimum', maximum: 'Maksimum', back: 'Screening awal', advanced: 'Filter lanjutan',
+    agency: 'Instansi', allAgencies: 'Semua instansi', test: 'Tes bahasa Inggris', allTests: 'Semua',
+    special: 'Semua formasi khusus', requiredTest: 'Tes Inggris wajib',
+    listedTest: 'Tes Inggris tercantum', unlistedTest: 'Tes Inggris tidak tercantum di BKN',
+    testHelp: 'Periksa pengumuman instansi untuk ketentuan lengkap.',
+    salary: 'Kisaran penghasilan (Rp)', salaryMin: 'Minimum', salaryMax: 'Maksimum',
+    salaryHelp: 'Kisaran yang beririsan ikut ditampilkan.',
+    salaryError: 'Masukkan angka rupiah utuh dengan minimum tidak melebihi maksimum.'
   },
   en: {
     title: 'Find CASN 2026 vacancies',
@@ -39,7 +48,14 @@ const messages = {
     years: 'years', missing: 'Not available', required: 'Required', optionalItem: 'Optional',
     empty: 'No matching vacancies. Try changing your search or resetting the filters.',
     emptySaved: 'You have no saved vacancies yet.', remove: 'Remove filter', page: 'Page', of: 'of',
-    minimum: 'Minimum', maximum: 'Maximum'
+    minimum: 'Minimum', maximum: 'Maximum', back: 'Eligibility screening', advanced: 'Advanced filters',
+    agency: 'Agency', allAgencies: 'All agencies', test: 'English test', allTests: 'All',
+    special: 'All special vacancies', requiredTest: 'English test required',
+    listedTest: 'English test listed', unlistedTest: 'English test not listed by BKN',
+    testHelp: 'Check the agency announcement for full requirements.',
+    salary: 'Income range (IDR)', salaryMin: 'Minimum', salaryMax: 'Maximum',
+    salaryHelp: 'Overlapping ranges are included.',
+    salaryError: 'Enter whole amounts in rupiah with the minimum at or below the maximum.'
   }
 };
 
@@ -63,7 +79,8 @@ let savedOnly = false;
 let page = 0;
 let currentDetail;
 const pageSize = 24;
-const fields = ['education', 'age', 'location', 'type'];
+const fields = ['education', 'age', 'location', 'type', 'agency', 'test', 'salaryMin', 'salaryMax'];
+const mobile = matchMedia('(max-width: 48rem)');
 const normalize = value => (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 const splitEducation = value => (value ?? '').split(' | ').map(item => item.trim()).filter(Boolean);
 const t = key => messages[language][key];
@@ -122,13 +139,25 @@ function filterRows() {
   const education = normalize($('education').value);
   const location = normalize($('location').value);
   const type = $('type').value;
+  const agency = $('agency').value;
+  const test = $('test').value;
+  const min = $('salaryMin').value ? $('salaryMin').valueAsNumber : null;
+  const max = $('salaryMax').value ? $('salaryMax').valueAsNumber : null;
+  const invalidIncome = !$('salaryMin').validity.valid || !$('salaryMax').validity.valid ||
+    (min !== null && max !== null && min > max);
+  $('salary-error').hidden = !invalidIncome;
+  $('salary-error').textContent = invalidIncome ? t('salaryError') : '';
+  if (invalidIncome) return [];
   const age = $('age').validity.valid ? $('age').valueAsNumber : NaN;
   const terms = normalize($('search').value).split(' ').filter(Boolean);
   const exactEducation = optionValues.education.has(education);
   const exactLocation = optionValues.location.has(location);
   const matching = rows.filter(row => (
     (!savedOnly || saved.has(row.id)) &&
-    (!type || row.jenis_formasi === type) &&
+    matchesType(row, type) &&
+    (!agency || row.instansi === agency) &&
+    (!test || row.english === test) &&
+    matchesIncome(row, min, max) &&
     (!education || row.educationKeys.some(key => exactEducation ? key === education : key.includes(education))) &&
     (!location || (exactLocation ? row.locationKey === location : row.locationKey.includes(location))) &&
     (Number.isNaN(age) || ((row.usia_min == null || age >= row.usia_min) &&
@@ -138,15 +167,39 @@ function filterRows() {
   return $('sort').value === 'quota' ? matching.sort((a, b) => b.jumlah - a.jumlah) : matching;
 }
 
-function showResults() {
-  browsing = true;
-  $('skip').hidden = true;
-  $('apply').hidden = true;
-  $('reset').hidden = false;
-  $('results').hidden = false;
-  translate();
-  $('results-title').focus();
+function setMobileFilters(open) {
+  $('toggle-filters').setAttribute('aria-expanded', open);
+  $('filters').hidden = browsing && mobile.matches && !open;
 }
+
+function setBrowsing(active) {
+  browsing = active;
+  $('hero').hidden = active;
+  $('workspace').classList.toggle('browse', active);
+  $('back').hidden = !active;
+  $('apply').hidden = active;
+  $('reset').hidden = !active;
+  $('advanced').hidden = !active;
+  $('results').hidden = !active;
+  $('toggle-filters').hidden = !active || !mobile.matches;
+  setMobileFilters(false);
+  translate();
+  $(active ? 'results-title' : 'welcome-title').focus();
+}
+
+mobile.addEventListener('change', () => {
+  $('toggle-filters').hidden = !browsing || !mobile.matches;
+  const keepOpen = $('filters').contains(document.activeElement);
+  setMobileFilters(keepOpen);
+});
+$('toggle-filters').addEventListener('click', () => setMobileFilters($('filters').hidden));
+$('back').addEventListener('click', () => {
+  page = 0;
+  for (const id of ['agency', 'test', 'salaryMin', 'salaryMax']) $(id).value = '';
+  $('search').value = '';
+  savedOnly = false;
+  setBrowsing(false);
+});
 
 function updateResults() {
   page = 0;
@@ -160,11 +213,11 @@ function resetFilters() {
 }
 $('filter-form').addEventListener('submit', event => {
   event.preventDefault();
-  if (snapshot) showResults();
+  if (snapshot && !browsing) setBrowsing(true);
 });
 $('skip').addEventListener('click', () => {
   resetFilters();
-  showResults();
+  setBrowsing(true);
 });
 $('reset').addEventListener('click', resetFilters);
 [...fields, 'search', 'sort'].forEach(id => $(id).addEventListener('input', updateResults));
@@ -213,12 +266,15 @@ function render() {
   for (const id of [...fields, 'search']) {
     const input = $(id);
     if (!input.value.trim()) continue;
-    const label = t(id) + ' · ' + input.value.trim();
+    const value = input.tagName === 'SELECT' ? input.selectedOptions[0].textContent : input.value.trim();
+    const label = t(id) + ' · ' + value;
     const button = element($('chips'), 'button', label + ' ×');
     button.setAttribute('aria-label', t('remove') + ' ' + label);
     button.addEventListener('click', () => {
       input.value = '';
       updateResults();
+      if (id !== 'search' && $('filters').hidden) setMobileFilters(true);
+      if (input.closest('#advanced')) $('advanced').open = true;
       input.focus();
     });
   }
@@ -245,6 +301,10 @@ function renderCard(row) {
   const facts = element(card, 'div', null, 'card-facts');
   element(facts, 'span', row.jenis_formasi, 'tag').lang = 'id';
   element(facts, 'span', t('quota') + ' ' + number(row.jumlah), 'quota');
+  if (row.english !== 'unknownTest') element(facts, 'span', t(row.english), 'test-tag');
+  if (row.penghasilan_min != null || row.penghasilan_max != null) {
+    element(card, 'p', t('income') + ' · ' + range(row.penghasilan_min, row.penghasilan_max, money), 'income');
+  }
   const actions = element(card, 'div', null, 'card-actions');
   element(actions, 'button', t('details')).addEventListener('click', () => {
     currentDetail = row;
@@ -270,6 +330,10 @@ function renderCard(row) {
     }
   });
 }
+
+const money = value => new Intl.NumberFormat(locale(), {
+  style: 'currency', currency: 'IDR', maximumFractionDigits: 0
+}).format(value);
 
 function range(min, max, format) {
   if (min == null && max == null) return t('missing');
@@ -297,8 +361,7 @@ function renderDetail() {
   detail('quota', number(row.jumlah));
   detail('location', row.lokasi_formasi || t('missing'), Boolean(row.lokasi_formasi));
   detail('age', range(row.usia_min, row.usia_max, value => number(value) + ' ' + t('years')));
-  const currency = new Intl.NumberFormat(locale(), { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
-  detail('income', range(row.penghasilan_min, row.penghasilan_max, value => currency.format(value)));
+  detail('income', range(row.penghasilan_min, row.penghasilan_max, money));
   const education = detail('education', row.educations.length ? null : t('missing'), row.educations.length);
   if (row.educations.length) {
     const items = element(education, 'ul');
@@ -325,6 +388,7 @@ try {
     const educations = splitEducation(row.nama_pendidikan);
     return {
       ...row,
+      english: englishRequirement(row.persyaratan),
       educations,
       educationKeys: educations.map(normalize),
       locationKey: normalize(row.lokasi_formasi),
@@ -334,6 +398,7 @@ try {
   populateOptions('education', rows.flatMap(row => row.educations), 'list');
   populateOptions('location', rows.map(row => row.lokasi_formasi), 'list');
   populateOptions('type', rows.map(row => row.jenis_formasi), 'select');
+  populateOptions('agency', rows.map(row => row.instansi), 'select');
   snapshot = data.date;
   overview = summarize(rows);
   $('overview').hidden = false;
