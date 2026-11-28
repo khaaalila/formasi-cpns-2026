@@ -6,8 +6,13 @@ const messages = {
     intro: 'Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.',
     start: 'Mulai panduan', skip: 'Lihat semua formasi', home: 'Beranda CASN 2026',
     optional: 'Semua isian opsional.', back: 'Kembali', continue: 'Lanjut',
-    stepOne: 'Pendidikan dan usia', stepTwo: 'Penempatan dan jenis formasi', step: 'Langkah',
-    typeHint: 'Contoh, formasi umum.', ageError: 'Masukkan usia dalam tahun sebagai bilangan bulat minimal 1.',
+    step: 'Pertanyaan', guideHeading: 'Temukan formasi yang cocok', matching: 'Formasi cocok',
+    skipQuestion: 'Lewati pertanyaan ini', editGuide: 'Ubah screening', notSet: 'Belum diisi',
+    askEducation: 'Apa kualifikasi pendidikan Anda?', helpEducation: 'Ketik jurusan sesuai ijazah atau gunakan pilihan dari data BKN.',
+    askAge: 'Berapa usia Anda saat mendaftar?', helpAge: 'Hasil mengikuti batas usia masing-masing formasi.',
+    askLocation: 'Di mana Anda ingin ditempatkan?', helpLocation: 'Ketik nama wilayah atau unit penempatan.',
+    askType: 'Jenis formasi apa yang Anda cari?', helpType: 'Pilih kategori atau biarkan semua jenis tetap tampil.',
+    detailPanel: 'Detail formasi', ageError: 'Masukkan usia dalam tahun sebagai bilangan bulat minimal 1.',
     filters: 'Filter formasi',
     reset: 'Reset filter', education: 'Pendidikan / jurusan', age: 'Usia',
     location: 'Lokasi penempatan', type: 'Jenis formasi', allTypes: 'Semua jenis',
@@ -15,7 +20,7 @@ const messages = {
     view: 'Lihat formasi', loading: 'Memuat data BKN…', failed: 'Data gagal dimuat. Muat ulang halaman untuk mencoba lagi.',
     results: 'Daftar formasi', savedList: 'Tersimpan', search: 'Cari formasi',
     searchHint: 'Jabatan, pendidikan, lokasi, atau instansi', sort: 'Urutkan',
-    sourceOrder: 'Urutan data BKN', quotaOrder: 'Kuota terbesar', count: 'Formasi',
+    sourceOrder: 'Urutan data BKN', quotaOrder: 'Kuota terbesar', incomeOrder: 'Penghasilan tertinggi', count: 'Formasi',
     agencies: 'Instansi', quota: 'Total kuota', opening: 'Kuota', quotaNote: 'Gunakan kuota untuk membandingkan formasi. Data jumlah pelamar belum tersedia.',
     previous: 'Sebelumnya', next: 'Berikutnya', official: 'Daftar formasi resmi SSCASN',
     close: 'Tutup', snapshot: 'Data BKN per', details: 'Lihat detail', save: 'Simpan',
@@ -37,8 +42,13 @@ const messages = {
     intro: 'Explore vacancies across agencies by education and placement location.',
     start: 'Start guide', skip: 'View all vacancies', home: 'CASN 2026 home',
     optional: 'All fields are optional.', back: 'Back', continue: 'Continue',
-    stepOne: 'Education and age', stepTwo: 'Placement and vacancy type', step: 'Step',
-    typeHint: 'For example, a general vacancy.', ageError: 'Enter your age in years as a whole number of at least 1.',
+    step: 'Question', guideHeading: 'Find vacancies that fit', matching: 'Matching vacancies',
+    skipQuestion: 'Skip this question', editGuide: 'Edit screening', notSet: 'Not set',
+    askEducation: 'What is your educational qualification?', helpEducation: 'Enter the major on your diploma or choose an option from the BKN data.',
+    askAge: 'How old will you be when you apply?', helpAge: 'Results follow the age limits for each vacancy.',
+    askLocation: 'Where would you like to work?', helpLocation: 'Enter a region or placement unit.',
+    askType: 'What type of vacancy are you looking for?', helpType: 'Choose a category or keep all vacancy types visible.',
+    detailPanel: 'Vacancy details', ageError: 'Enter your age in years as a whole number of at least 1.',
     filters: 'Vacancy filters',
     reset: 'Reset filters', education: 'Education / major', age: 'Age',
     location: 'Placement location', type: 'Vacancy type', allTypes: 'All types',
@@ -46,7 +56,7 @@ const messages = {
     view: 'View vacancies', loading: 'Loading BKN data…', failed: 'Unable to load the data. Reload the page to try again.',
     results: 'Vacancies', savedList: 'Saved', search: 'Search vacancies',
     searchHint: 'Job title, education, location, or agency', sort: 'Sort by',
-    sourceOrder: 'BKN data order', quotaOrder: 'Highest quota', count: 'Vacancies',
+    sourceOrder: 'BKN data order', quotaOrder: 'Highest quota', incomeOrder: 'Highest income', count: 'Vacancies',
     agencies: 'Agencies', quota: 'Total openings', opening: 'Openings', quotaNote: 'Use the number of openings to compare vacancies. Applicant counts are unavailable.',
     previous: 'Previous', next: 'Next', official: 'Official SSCASN vacancies',
     close: 'Close', snapshot: 'BKN data as of', details: 'View details', save: 'Save',
@@ -82,12 +92,18 @@ let overview;
 let rows = [];
 let view = 'home';
 let step = 1;
+let reachedStep = 1;
+let popularEducation = [];
 let savedOnly = false;
 let page = 0;
 let currentDetail;
+let selectedRow;
 let detailTrigger;
 const pageSize = 24;
-const fields = ['education', 'age', 'location', 'type', 'agency', 'test', 'salaryMin', 'salaryMax'];
+const questions = ['education', 'age', 'location', 'type'];
+const advancedFields = ['agency', 'test', 'salaryMin', 'salaryMax'];
+const fields = [...questions, ...advancedFields];
+const desktopDetail = matchMedia('(min-width: 70rem)');
 const mobile = matchMedia('(max-width: 48rem)');
 const normalize = value => (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 const splitEducation = value => (value ?? '').split(' | ').map(item => item.trim()).filter(Boolean);
@@ -110,7 +126,7 @@ function translate() {
   document.documentElement.lang = language;
   document.title = t('title');
   $('back').setAttribute('aria-label', t('home'));
-  $('step-progress').textContent = [t('step'), number(step), t('of'), number(2)].join(' ');
+  $('detail-panel').setAttribute('aria-label', t('detailPanel'));
   $('age-error').textContent = t('ageError');
   document.querySelectorAll('[data-t]').forEach(node => {
     node.textContent = t(node.dataset.t);
@@ -125,8 +141,9 @@ function translate() {
     $('snapshot').textContent = t('snapshot') + ' ' + fmtDate(snapshot);
     renderStats($('overview'), overview, true);
   }
+  if (view === 'guide') renderGuide();
   if (view === 'catalog') render();
-  if ($('detail').open) renderDetail();
+  if ($('detail').open) renderDetail(currentDetail, $('detail-content'), 'detail-title');
 }
 document.querySelectorAll('[data-lang]').forEach(button => {
   button.addEventListener('click', () => {
@@ -173,7 +190,56 @@ function filterRows() {
       (row.usia_max == null || age <= row.usia_max))) &&
     terms.every(term => row.searchKey.includes(term))
   ));
-  return $('sort').value === 'quota' ? matching.sort((a, b) => b.jumlah - a.jumlah) : matching;
+  const sort = $('sort').value;
+  if (sort === 'quota') matching.sort((a, b) => b.jumlah - a.jumlah);
+  if (sort === 'income') matching.sort((a, b) => (b.penghasilan_max ?? -1) - (a.penghasilan_max ?? -1));
+  return matching;
+}
+
+function updateGuidePreview() {
+  questions.forEach((id, index) => {
+    const input = $(id);
+    const value = id === 'type' && input.value ? input.selectedOptions[0].textContent : input.value.trim();
+    const summary = $('guide-summary-' + index);
+    summary.textContent = value || t('notSet');
+    if ((id === 'education' || id === 'location' || (id === 'type' && value && input.value !== 'special')) && value) summary.lang = 'id';
+    else summary.removeAttribute('lang');
+  });
+  $('live-count').textContent = $('age').validity.valid ? number(filterRows().length) : '—';
+  $('live-total').textContent = t('of') + ' ' + number(overview.count);
+  $('guide-suggestions').querySelectorAll('button').forEach(button => {
+    const input = $(questions[step - 1]);
+    button.setAttribute('aria-pressed', normalize(input.value) === normalize(button.value));
+  });
+}
+
+function renderGuide() {
+  $('step-progress').textContent = [t('step'), number(step), t('of'), number(questions.length)].join(' ');
+  $('guide-steps').replaceChildren();
+  questions.forEach((id, index) => {
+    const item = element($('guide-steps'), 'li');
+    const button = element(item, 'button');
+    button.disabled = index + 1 > reachedStep;
+    if (index + 1 === step) button.setAttribute('aria-current', 'step');
+    element(button, 'span', number(index + 1), 'step-number').setAttribute('aria-hidden', 'true');
+    const text = element(button, 'span');
+    element(text, 'strong', t(id));
+    element(text, 'span').id = 'guide-summary-' + index;
+    button.addEventListener('click', () => goToStep(index + 1));
+  });
+  $('guide-suggestions').replaceChildren();
+  const suggestions = step === 1 ? popularEducation : step === 2 ? ['23', '26', '30', '34'] : [];
+  for (const value of suggestions) {
+    const input = $(questions[step - 1]);
+    const button = element($('guide-suggestions'), 'button', step === 1 ? value : number(Number(value)) + ' ' + t('years'));
+    if (step === 1) button.lang = 'id';
+    button.value = value;
+    button.addEventListener('click', () => {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  updateGuidePreview();
 }
 
 function setMobileFilters(open) {
@@ -200,13 +266,15 @@ function showView(nextView, nextStep = 1) {
     $('catalog-fields').append(form);
     form.removeAttribute('aria-describedby');
   }
-  $('profile-fields').hidden = guiding && step === 2;
-  $('placement-fields').hidden = guiding && step === 1;
+  questions.forEach((id, index) => { $(id + '-field').hidden = guiding && step !== index + 1; });
   $('advanced').hidden = !browsing;
-  $('type-example').hidden = !guiding;
-  $('progress').value = step;
-  $('guide-title').dataset.t = step === 1 ? 'stepOne' : 'stepTwo';
-  $('apply').dataset.t = step === 1 ? 'continue' : 'view';
+  if (guiding) {
+    const question = questions[step - 1];
+    const key = question[0].toUpperCase() + question.slice(1);
+    $('guide-title').dataset.t = 'ask' + key;
+    $('guide-help').dataset.t = 'help' + key;
+    $('apply').dataset.t = step < questions.length ? 'continue' : 'view';
+  }
   setMobileFilters(false);
   translate();
   $(guiding ? 'guide-title' : browsing ? 'results-title' : 'welcome-title').focus();
@@ -220,13 +288,14 @@ mobile.addEventListener('change', () => {
 $('toggle-filters').addEventListener('click', () => setMobileFilters($('filters').hidden));
 $('back').addEventListener('click', () => showView('home'));
 $('guide-back').addEventListener('click', () => {
-  if (step === 2) showView('guide', 1);
+  if (step > 1) showView('guide', step - 1);
   else showView('home');
 });
 
 function updateResults() {
   page = 0;
   if (view === 'catalog') render();
+  if (view === 'guide') updateGuidePreview();
 }
 
 function showAgeError(invalid) {
@@ -247,22 +316,41 @@ function viewAll() {
   resetFilters();
   showView('catalog');
 }
-$('filter-form').addEventListener('submit', event => {
-  event.preventDefault();
-  if (view !== 'guide') return;
-  const invalidAge = !$('age').validity.valid;
-  showAgeError(invalidAge);
-  if (invalidAge) {
-    if (step === 2) showView('guide', 1);
+function goToStep(next) {
+  if (next > step && next > 2 && !$('age').validity.valid) {
+    if (step !== 2) showView('guide', 2);
+    showAgeError(true);
     $('age').focus();
     return;
   }
-  if (step === 1) showView('guide', 2);
-  else showView('catalog');
+  reachedStep = Math.max(reachedStep, Math.min(next, questions.length));
+  if (next > questions.length) {
+    showView('catalog');
+  } else if (next !== step) {
+    showView('guide', next);
+  }
+}
+$('filter-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (view === 'guide') goToStep(step + 1);
+});
+$('skip-question').addEventListener('click', () => {
+  $(questions[step - 1]).value = '';
+  if (step === 2) showAgeError(false);
+  goToStep(step + 1);
 });
 $('start').addEventListener('click', () => {
   savedOnly = false;
   resetFilters();
+  reachedStep = 1;
+  showView('guide');
+});
+$('edit-guide').addEventListener('click', () => {
+  savedOnly = false;
+  page = 0;
+  $('search').value = '';
+  for (const id of advancedFields) $(id).value = '';
+  reachedStep = questions.length;
   showView('guide');
 });
 $('skip').addEventListener('click', viewAll);
@@ -350,7 +438,10 @@ function render() {
       all.addEventListener('click', viewAll);
     }
   }
-  matching.slice(page * pageSize, (page + 1) * pageSize).forEach(renderCard);
+  const visible = matching.slice(page * pageSize, (page + 1) * pageSize);
+  selectedRow = visible.includes(selectedRow) ? selectedRow : visible[0];
+  visible.forEach(renderCard);
+  renderInlineDetail();
   $('pages').hidden = pageCount <= 1;
   $('previous').disabled = page === 0;
   $('next').disabled = page >= pageCount - 1;
@@ -370,31 +461,68 @@ function renderCard(row) {
     element(facts, 'p', t('income') + ' · ' + range(row.penghasilan_min, row.penghasilan_max, money), 'income');
   }
   const actions = element(card, 'div', null, 'card-actions');
-  element(actions, 'button', t('details')).addEventListener('click', event => {
-    detailTrigger = event.currentTarget;
-    currentDetail = row;
-    renderDetail();
-    $('detail').scrollTop = 0;
-    $('detail').showModal();
-  });
-  const saveButton = element(actions, 'button', '');
-  const updateSaveButton = () => {
-    saveButton.textContent = t(saved.has(row.id) ? 'unsave' : 'save');
-    saveButton.setAttribute('aria-pressed', saved.has(row.id));
-  };
-  updateSaveButton();
-  saveButton.addEventListener('click', () => {
-    if (!saved.delete(row.id)) saved.add(row.id);
-    store('saved', [...saved]);
-    if (savedOnly) {
-      render();
-      $('saved').focus();
+  const details = element(actions, 'button', t('details'));
+  details.id = 'details-' + row.id;
+  details.addEventListener('click', () => {
+    if (desktopDetail.matches) {
+      $('details-' + selectedRow.id)?.removeAttribute('aria-current');
+      selectedRow = row;
+      renderInlineDetail();
+      $('inline-detail').scrollTop = 0;
+      $('inline-title').focus({ preventScroll: true });
     } else {
-      updateSaveButton();
-      $('saved').textContent = t('savedList') + ' (' + number(saved.size) + ')';
+      detailTrigger = details;
+      currentDetail = row;
+      renderDetail(row, $('detail-content'), 'detail-title');
+      $('detail').scrollTop = 0;
+      $('detail').showModal();
     }
   });
+  const saveButton = element(actions, 'button');
+  saveButton.id = 'save-' + row.id;
+  renderSaveButton(saveButton, row);
+  saveButton.addEventListener('click', () => toggleSave(row));
 }
+
+function renderSaveButton(button, row) {
+  button.textContent = t(saved.has(row.id) ? 'unsave' : 'save');
+  button.setAttribute('aria-pressed', saved.has(row.id));
+}
+
+function toggleSave(row) {
+  if (!saved.delete(row.id)) saved.add(row.id);
+  store('saved', [...saved]);
+  if (savedOnly) {
+    render();
+    $('saved').focus();
+  } else {
+    renderSaveButton($('save-' + row.id), row);
+    if (desktopDetail.matches && selectedRow === row) renderSaveButton($('inline-save'), row);
+    $('saved').textContent = t('savedList') + ' (' + number(saved.size) + ')';
+  }
+}
+
+function renderInlineDetail() {
+  $('detail-panel').hidden = !desktopDetail.matches || !selectedRow;
+  if ($('detail-panel').hidden) return;
+  $('details-' + selectedRow.id).setAttribute('aria-current', 'true');
+  const content = $('inline-detail');
+  renderDetail(selectedRow, content, 'inline-title');
+  const row = selectedRow;
+  const button = element(content, 'button', null, 'primary');
+  button.id = 'inline-save';
+  renderSaveButton(button, row);
+  button.addEventListener('click', () => toggleSave(row));
+}
+
+desktopDetail.addEventListener('change', () => {
+  if (view !== 'catalog') return;
+  if (!desktopDetail.matches && $('detail-panel').contains(document.activeElement)) {
+    $('details-' + selectedRow.id)?.focus();
+  }
+  if (selectedRow) $('details-' + selectedRow.id).removeAttribute('aria-current');
+  renderInlineDetail();
+});
 
 const money = value => new Intl.NumberFormat(locale(), {
   style: 'currency', currency: 'IDR', maximumFractionDigits: 0
@@ -407,12 +535,11 @@ function range(min, max, format) {
   return min === max ? format(min) : format(min) + ' – ' + format(max);
 }
 
-function renderDetail() {
-  const row = currentDetail;
-  const content = $('detail-content');
+function renderDetail(row, content, titleId) {
   content.replaceChildren();
   const title = element(content, 'h2', row.nama_jabatan);
-  title.id = 'detail-title';
+  title.id = titleId;
+  title.tabIndex = -1;
   title.lang = 'id';
   element(content, 'p', row.instansi, 'meta').lang = 'id';
   element(content, 'p', row.jenis_pengadaan + ' · ' + row.jenis_formasi).lang = 'id';
@@ -464,7 +591,16 @@ try {
       searchKey: normalize([row.nama_jabatan, row.nama_pendidikan, row.lokasi_formasi, row.instansi].join(' '))
     };
   });
-  populateOptions('education', rows.flatMap(row => row.educations), 'list');
+  const educationCounts = new Map();
+  for (const row of rows) {
+    for (const value of new Set(row.educations)) {
+      educationCounts.set(value, (educationCounts.get(value) ?? 0) + 1);
+    }
+  }
+  popularEducation = [...educationCounts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'id'))
+    .slice(0, 6).map(([value]) => value);
+  populateOptions('education', [...educationCounts.keys()], 'list');
   populateOptions('location', rows.map(row => row.lokasi_formasi), 'list');
   populateOptions('type', rows.map(row => row.jenis_formasi), 'select');
   populateOptions('agency', rows.map(row => row.instansi), 'select');
