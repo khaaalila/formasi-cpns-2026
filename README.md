@@ -20,4 +20,4 @@ Buka [localhost:8000/docs/](http://localhost:8000/docs/).
 
 ## GitHub Pages
 
-Situs menggunakan folder `docs/` pada branch `main`. Di **Settings → Pages**, pilih **Deploy from a branch**, branch **main**, lalu folder **/docs**. Setelah deploy selesai, buka [situs GitHub Pages](https://khaaalila.github.io/-formasi-cpns-2026/).
+Situs menggunakan folder `docs/` pada branch `main`. Di **Settings → Pages**, pilih **Deploy from a branch**, branch **main**, lalu folder **/docs**. Setelah deploy selesai, buka [situs GitHub Pages](https://khaaalila.github.io/formasi-cpns-2026/).
