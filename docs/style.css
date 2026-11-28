@@ -220,10 +220,10 @@ dd li + li { margin-top: .35rem; }
   #filters { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; }
 }
 @media (min-width: 70rem) {
-  .catalog { grid-template-columns: minmax(0, 3.5fr) minmax(0, 5fr) minmax(12rem, 2.6fr); }
+  .catalog { grid-template-columns: minmax(12rem, 2.6fr) minmax(0, 5fr) minmax(0, 3.5fr); }
   .catalog-results { grid-column: 2; grid-row: 1; min-width: 0; }
-  #filters { grid-column: 3; grid-row: 1; }
-  #detail-panel { grid-column: 1; grid-row: 1; position: sticky; top: 1rem; min-width: 0; }
+  #filters { grid-column: 1; grid-row: 1; }
+  #detail-panel { grid-column: 3; grid-row: 1; position: sticky; top: 1rem; min-width: 0; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   #inline-detail { max-height: calc(100dvh - 2rem); overflow: auto; }
 }
