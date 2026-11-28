@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pencarian Formasi CASN 2026</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <strong class="brand"><span class="mark" aria-hidden="true">C</span> CASN 2026</strong>
+      <div class="languages" role="group" aria-label="Bahasa / Language">
+        <button type="button" data-lang="id" lang="id" aria-pressed="true">Indonesia</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1 data-t="title">Cari Formasi CASN 2026</h1>
+        <p data-t="intro">Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.</p>
+      </div>
+      <button id="skip" type="button" class="light" data-t="skip" disabled>Lewati</button>
+    </section>
+    <section id="filters" class="panel" aria-labelledby="filter-title">
+      <div class="section-head">
+        <div>
+          <h2 id="filter-title" data-t="screen">Screening awal</h2>
+          <p id="filter-help" data-t="optional">Semua isian opsional.</p>
+        </div>
+        <button id="reset" type="button" data-t="reset" hidden>Reset filter</button>
+      </div>
+      <form id="filter-form" aria-describedby="filter-help">
+        <div class="fields">
+          <label><span data-t="education">Pendidikan / jurusan</span><input id="education" type="search" list="education-options" autocomplete="off" data-placeholder="educationHint"><datalist id="education-options"></datalist></label>
+          <label><span data-t="age">Usia</span><input id="age" type="number" min="1" step="1" inputmode="numeric" data-placeholder="ageHint"></label>
+          <label><span data-t="location">Lokasi penempatan</span><input id="location" type="search" list="location-options" autocomplete="off" data-placeholder="locationHint"><datalist id="location-options"></datalist></label>
+          <label><span data-t="type">Jenis formasi</span><select id="type"><option value="" data-t="allTypes">Semua jenis</option></select></label>
+        </div>
+        <button id="apply" class="primary" data-t="view" disabled>Lihat Formasi</button>
+      </form>
+    </section>
+    <p id="load-status" role="status" data-t="loading">Memuat data BKN…</p>
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="section-head">
+        <h2 id="results-title" tabindex="-1" data-t="results">Daftar formasi</h2>
+        <button id="saved" type="button" aria-pressed="false"></button>
+      </div>
+      <div class="toolbar">
+        <label><span data-t="search">Cari formasi</span><input id="search" type="search" data-placeholder="searchHint"></label>
+        <label><span data-t="sort">Urutkan</span><select id="sort"><option value="source" data-t="sourceOrder">Urutan data BKN</option><option value="quota" data-t="quotaOrder">Kuota terbesar</option></select></label>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div id="totals" class="totals" role="status" aria-live="polite"></div>
+      <p class="quota-note" data-t="quotaNote"></p>
+      <div id="cards" class="cards"></div>
+      <nav id="pages" class="pages" aria-labelledby="page-label" hidden>
+        <button id="previous" type="button" data-t="previous">Sebelumnya</button>
+        <span id="page-label"></span>
+        <button id="next" type="button" data-t="next">Berikutnya</button>
+      </nav>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <span id="snapshot"></span>
+    <a href="https://sscasn.bkn.go.id/daftar-formasi/" data-t="official">Daftar formasi resmi SSCASN</a>
+  </footer>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-head"><button id="close" type="button" data-t="close" autofocus>Tutup</button></div>
+    <div id="detail-content"></div>
+  </dialog>
+</body>
+</html>
