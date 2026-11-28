@@ -4,26 +4,29 @@ const messages = {
   id: {
     title: 'Temukan formasi CASN 2026',
     intro: 'Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.',
-    skip: 'Lewati', screen: 'Screening awal', optional: 'Semua isian opsional.',
-    filters: 'Filter formasi', live: 'Hasil diperbarui saat filter diubah.',
+    start: 'Mulai panduan', skip: 'Lihat semua formasi', home: 'Beranda CASN 2026',
+    optional: 'Semua isian opsional.', back: 'Kembali', continue: 'Lanjut',
+    stepOne: 'Pendidikan dan usia', stepTwo: 'Penempatan dan jenis formasi', step: 'Langkah',
+    typeHint: 'Contoh, formasi umum.', ageError: 'Masukkan usia dalam tahun sebagai bilangan bulat minimal 1.',
+    filters: 'Filter formasi',
     reset: 'Reset filter', education: 'Pendidikan / jurusan', age: 'Usia',
     location: 'Lokasi penempatan', type: 'Jenis formasi', allTypes: 'Semua jenis',
-    educationHint: 'Ketik jurusan', ageHint: 'Contoh: 25', locationHint: 'Ketik lokasi',
-    view: 'Lihat Formasi', loading: 'Memuat data BKN…', failed: 'Data gagal dimuat. Muat ulang halaman untuk mencoba lagi.',
+    educationHint: 'Contoh: S-1 Hukum', ageHint: 'Contoh: 25', locationHint: 'Contoh: Jakarta',
+    view: 'Lihat formasi', loading: 'Memuat data BKN…', failed: 'Data gagal dimuat. Muat ulang halaman untuk mencoba lagi.',
     results: 'Daftar formasi', savedList: 'Tersimpan', search: 'Cari formasi',
     searchHint: 'Jabatan, pendidikan, lokasi, atau instansi', sort: 'Urutkan',
     sourceOrder: 'Urutan data BKN', quotaOrder: 'Kuota terbesar', count: 'Formasi',
-    agencies: 'Instansi', quota: 'Total kuota', quotaNote: 'Gunakan kuota untuk membandingkan formasi. Data jumlah pelamar belum tersedia.',
+    agencies: 'Instansi', quota: 'Total kuota', opening: 'Kuota', quotaNote: 'Gunakan kuota untuk membandingkan formasi. Data jumlah pelamar belum tersedia.',
     previous: 'Sebelumnya', next: 'Berikutnya', official: 'Daftar formasi resmi SSCASN',
     close: 'Tutup', snapshot: 'Data BKN per', details: 'Lihat detail', save: 'Simpan',
     unsave: 'Hapus dari simpanan', requirements: 'Persyaratan', income: 'Kisaran penghasilan',
     years: 'tahun', missing: 'Tidak tersedia', required: 'Wajib', optionalItem: 'Opsional',
     empty: 'Tidak ada formasi yang cocok. Coba ubah pencarian atau reset filter.',
     emptySaved: 'Belum ada formasi yang disimpan.', remove: 'Hapus filter', page: 'Halaman', of: 'dari',
-    minimum: 'Minimum', maximum: 'Maksimum', back: 'Screening awal', advanced: 'Filter lanjutan',
+    minimum: 'Minimum', maximum: 'Maksimum', advanced: 'Filter lanjutan',
     agency: 'Instansi', allAgencies: 'Semua instansi', test: 'Tes bahasa Inggris', allTests: 'Semua',
     special: 'Semua formasi khusus', requiredTest: 'Tes Inggris wajib',
-    listedTest: 'Tes Inggris tercantum', unlistedTest: 'Tes Inggris tidak tercantum di BKN',
+    unknownTest: 'Status tes Inggris tidak tersedia', listedTest: 'Tes Inggris tercantum', unlistedTest: 'Tes Inggris tidak tercantum di BKN',
     testHelp: 'Periksa pengumuman instansi untuk ketentuan lengkap.',
     salary: 'Kisaran penghasilan (Rp)', salaryMin: 'Minimum', salaryMax: 'Maksimum',
     salaryHelp: 'Kisaran yang beririsan ikut ditampilkan.',
@@ -32,26 +35,29 @@ const messages = {
   en: {
     title: 'Find CASN 2026 vacancies',
     intro: 'Explore vacancies across agencies by education and placement location.',
-    skip: 'Skip', screen: 'Eligibility screening', optional: 'All fields are optional.',
-    filters: 'Vacancy filters', live: 'Results update as you change filters.',
+    start: 'Start guide', skip: 'View all vacancies', home: 'CASN 2026 home',
+    optional: 'All fields are optional.', back: 'Back', continue: 'Continue',
+    stepOne: 'Education and age', stepTwo: 'Placement and vacancy type', step: 'Step',
+    typeHint: 'For example, a general vacancy.', ageError: 'Enter your age in years as a whole number of at least 1.',
+    filters: 'Vacancy filters',
     reset: 'Reset filters', education: 'Education / major', age: 'Age',
     location: 'Placement location', type: 'Vacancy type', allTypes: 'All types',
-    educationHint: 'Type a major', ageHint: 'Example: 25', locationHint: 'Type a location',
-    view: 'View Vacancies', loading: 'Loading BKN data…', failed: 'Unable to load the data. Reload the page to try again.',
+    educationHint: 'Example: S-1 Hukum', ageHint: 'Example: 25', locationHint: 'Example: Jakarta',
+    view: 'View vacancies', loading: 'Loading BKN data…', failed: 'Unable to load the data. Reload the page to try again.',
     results: 'Vacancies', savedList: 'Saved', search: 'Search vacancies',
     searchHint: 'Job title, education, location, or agency', sort: 'Sort by',
     sourceOrder: 'BKN data order', quotaOrder: 'Highest quota', count: 'Vacancies',
-    agencies: 'Agencies', quota: 'Total openings', quotaNote: 'Use the number of openings to compare vacancies. Applicant counts are unavailable.',
+    agencies: 'Agencies', quota: 'Total openings', opening: 'Openings', quotaNote: 'Use the number of openings to compare vacancies. Applicant counts are unavailable.',
     previous: 'Previous', next: 'Next', official: 'Official SSCASN vacancies',
     close: 'Close', snapshot: 'BKN data as of', details: 'View details', save: 'Save',
     unsave: 'Remove from saved', requirements: 'Requirements', income: 'Income range',
     years: 'years', missing: 'Not available', required: 'Required', optionalItem: 'Optional',
     empty: 'No matching vacancies. Try changing your search or resetting the filters.',
     emptySaved: 'You have no saved vacancies yet.', remove: 'Remove filter', page: 'Page', of: 'of',
-    minimum: 'Minimum', maximum: 'Maximum', back: 'Eligibility screening', advanced: 'Advanced filters',
+    minimum: 'Minimum', maximum: 'Maximum', advanced: 'Advanced filters',
     agency: 'Agency', allAgencies: 'All agencies', test: 'English test', allTests: 'All',
     special: 'All special vacancies', requiredTest: 'English test required',
-    listedTest: 'English test listed', unlistedTest: 'English test not listed by BKN',
+    unknownTest: 'English test status unavailable', listedTest: 'English test listed', unlistedTest: 'English test not listed by BKN',
     testHelp: 'Check the agency announcement for full requirements.',
     salary: 'Income range (IDR)', salaryMin: 'Minimum', salaryMax: 'Maximum',
     salaryHelp: 'Overlapping ranges are included.',
@@ -74,10 +80,12 @@ let language = getStored('lang') === 'en' ? 'en' : 'id';
 let snapshot;
 let overview;
 let rows = [];
-let browsing = false;
+let view = 'home';
+let step = 1;
 let savedOnly = false;
 let page = 0;
 let currentDetail;
+let detailTrigger;
 const pageSize = 24;
 const fields = ['education', 'age', 'location', 'type', 'agency', 'test', 'salaryMin', 'salaryMax'];
 const mobile = matchMedia('(max-width: 48rem)');
@@ -101,8 +109,9 @@ function element(parent, tag, value, className) {
 function translate() {
   document.documentElement.lang = language;
   document.title = t('title');
-  $('filter-title').dataset.t = browsing ? 'filters' : 'screen';
-  $('filter-help').dataset.t = browsing ? 'live' : 'optional';
+  $('back').setAttribute('aria-label', t('home'));
+  $('step-progress').textContent = [t('step'), number(step), t('of'), number(2)].join(' ');
+  $('age-error').textContent = t('ageError');
   document.querySelectorAll('[data-t]').forEach(node => {
     node.textContent = t(node.dataset.t);
   });
@@ -116,7 +125,7 @@ function translate() {
     $('snapshot').textContent = t('snapshot') + ' ' + fmtDate(snapshot);
     renderStats($('overview'), overview, true);
   }
-  if (browsing) render();
+  if (view === 'catalog') render();
   if ($('detail').open) renderDetail();
 }
 document.querySelectorAll('[data-lang]').forEach(button => {
@@ -168,58 +177,100 @@ function filterRows() {
 }
 
 function setMobileFilters(open) {
+  $('toggle-filters').hidden = !mobile.matches;
   $('toggle-filters').setAttribute('aria-expanded', open);
-  $('filters').hidden = browsing && mobile.matches && !open;
+  $('filters').hidden = mobile.matches && !open;
 }
 
-function setBrowsing(active) {
-  browsing = active;
-  $('hero').hidden = active;
-  $('workspace').classList.toggle('browse', active);
-  $('back').hidden = !active;
-  $('apply').hidden = active;
-  $('reset').hidden = !active;
-  $('advanced').hidden = !active;
-  $('results').hidden = !active;
-  $('toggle-filters').hidden = !active || !mobile.matches;
+function showView(nextView, nextStep = 1) {
+  view = nextView;
+  step = nextStep;
+  const guiding = view === 'guide';
+  const browsing = view === 'catalog';
+  $('hero').hidden = view !== 'home';
+  $('guide').hidden = !guiding;
+  $('results').hidden = !browsing;
+
+  const form = $('filter-form');
+  form.hidden = !guiding && !browsing;
+  if (guiding) {
+    $('guide-fields').append(form);
+    form.setAttribute('aria-describedby', 'guide-help');
+  } else if (browsing) {
+    $('catalog-fields').append(form);
+    form.removeAttribute('aria-describedby');
+  }
+  $('profile-fields').hidden = guiding && step === 2;
+  $('placement-fields').hidden = guiding && step === 1;
+  $('advanced').hidden = !browsing;
+  $('type-example').hidden = !guiding;
+  $('progress').value = step;
+  $('guide-title').dataset.t = step === 1 ? 'stepOne' : 'stepTwo';
+  $('apply').dataset.t = step === 1 ? 'continue' : 'view';
   setMobileFilters(false);
   translate();
-  $(active ? 'results-title' : 'welcome-title').focus();
+  $(guiding ? 'guide-title' : browsing ? 'results-title' : 'welcome-title').focus();
 }
 
 mobile.addEventListener('change', () => {
-  $('toggle-filters').hidden = !browsing || !mobile.matches;
-  const keepOpen = $('filters').contains(document.activeElement);
-  setMobileFilters(keepOpen);
+  const focus = document.activeElement;
+  setMobileFilters($('filters').contains(focus));
+  if (!mobile.matches && focus === $('toggle-filters')) $('education').focus();
 });
 $('toggle-filters').addEventListener('click', () => setMobileFilters($('filters').hidden));
-$('back').addEventListener('click', () => {
-  page = 0;
-  for (const id of ['agency', 'test', 'salaryMin', 'salaryMax']) $(id).value = '';
-  $('search').value = '';
-  savedOnly = false;
-  setBrowsing(false);
+$('back').addEventListener('click', () => showView('home'));
+$('guide-back').addEventListener('click', () => {
+  if (step === 2) showView('guide', 1);
+  else showView('home');
 });
 
 function updateResults() {
   page = 0;
-  if (browsing) render();
+  if (view === 'catalog') render();
+}
+
+function showAgeError(invalid) {
+  $('age-error').hidden = !invalid;
+  if (invalid) $('age').setAttribute('aria-invalid', 'true');
+  else $('age').removeAttribute('aria-invalid');
 }
 
 function resetFilters() {
   $('filter-form').reset();
   $('search').value = '';
+  showAgeError(false);
   updateResults();
+}
+
+function viewAll() {
+  savedOnly = false;
+  resetFilters();
+  showView('catalog');
 }
 $('filter-form').addEventListener('submit', event => {
   event.preventDefault();
-  if (snapshot && !browsing) setBrowsing(true);
+  if (view !== 'guide') return;
+  const invalidAge = !$('age').validity.valid;
+  showAgeError(invalidAge);
+  if (invalidAge) {
+    if (step === 2) showView('guide', 1);
+    $('age').focus();
+    return;
+  }
+  if (step === 1) showView('guide', 2);
+  else showView('catalog');
 });
-$('skip').addEventListener('click', () => {
+$('start').addEventListener('click', () => {
+  savedOnly = false;
   resetFilters();
-  setBrowsing(true);
+  showView('guide');
 });
+$('skip').addEventListener('click', viewAll);
+$('guide-skip').addEventListener('click', viewAll);
 $('reset').addEventListener('click', resetFilters);
+$('age').addEventListener('input', () => {
+  if (view === 'catalog' || !$('age-error').hidden) showAgeError(!$('age').validity.valid);
+});
 [...fields, 'search', 'sort'].forEach(id => $(id).addEventListener('input', updateResults));
 $('saved').addEventListener('click', () => {
   savedOnly = !savedOnly;
@@ -250,7 +301,7 @@ function renderStats(target, totals, definitionList = false) {
       element(stat, 'dd', number(value));
     } else {
       element(stat, 'strong', number(value));
-      element(stat, 'span', t(label));
+      stat.append(' ' + t(label));
     }
   }
 }
@@ -283,7 +334,21 @@ function render() {
 
   $('cards').replaceChildren();
   if (!matching.length) {
-    element($('cards'), 'p', t(savedOnly && !saved.size ? 'emptySaved' : 'empty'), 'empty');
+    const empty = element($('cards'), 'div', null, 'empty');
+    element(empty, 'p', t(savedOnly && !saved.size ? 'emptySaved' : 'empty'));
+    if (!savedOnly || saved.size) {
+      const reset = element(empty, 'button', t('reset'));
+      reset.id = 'empty-reset';
+      reset.addEventListener('click', () => {
+        resetFilters();
+        $('results-title').focus();
+      });
+    }
+    if (savedOnly) {
+      const all = element(empty, 'button', t('skip'));
+      all.id = 'empty-all';
+      all.addEventListener('click', viewAll);
+    }
   }
   matching.slice(page * pageSize, (page + 1) * pageSize).forEach(renderCard);
   $('pages').hidden = pageCount <= 1;
@@ -294,19 +359,19 @@ function render() {
 
 function renderCard(row) {
   const card = element($('cards'), 'article', null, 'card');
+  element(card, 'h2', row.nama_jabatan).lang = 'id';
   element(card, 'p', row.instansi, 'meta').lang = 'id';
-  element(card, 'h3', row.nama_jabatan).lang = 'id';
   element(card, 'p', row.lokasi_formasi, 'clamp').lang = 'id';
-  if (row.nama_pendidikan) element(card, 'p', row.nama_pendidikan, 'clamp').lang = 'id';
+  element(card, 'p', t('opening') + ' ' + number(row.jumlah), 'quota');
   const facts = element(card, 'div', null, 'card-facts');
+  if (row.nama_pendidikan) element(facts, 'p', row.nama_pendidikan, 'clamp').lang = 'id';
   element(facts, 'span', row.jenis_formasi, 'tag').lang = 'id';
-  element(facts, 'span', t('quota') + ' ' + number(row.jumlah), 'quota');
-  if (row.english !== 'unknownTest') element(facts, 'span', t(row.english), 'test-tag');
   if (row.penghasilan_min != null || row.penghasilan_max != null) {
-    element(card, 'p', t('income') + ' · ' + range(row.penghasilan_min, row.penghasilan_max, money), 'income');
+    element(facts, 'p', t('income') + ' · ' + range(row.penghasilan_min, row.penghasilan_max, money), 'income');
   }
   const actions = element(card, 'div', null, 'card-actions');
-  element(actions, 'button', t('details')).addEventListener('click', () => {
+  element(actions, 'button', t('details')).addEventListener('click', event => {
+    detailTrigger = event.currentTarget;
     currentDetail = row;
     renderDetail();
     $('detail').scrollTop = 0;
@@ -358,9 +423,10 @@ function renderDetail() {
     if (sourceLanguage) description.lang = 'id';
     return description;
   }
-  detail('quota', number(row.jumlah));
+  detail('opening', number(row.jumlah));
   detail('location', row.lokasi_formasi || t('missing'), Boolean(row.lokasi_formasi));
   detail('age', range(row.usia_min, row.usia_max, value => number(value) + ' ' + t('years')));
+  detail('test', t(row.english));
   detail('income', range(row.penghasilan_min, row.penghasilan_max, money));
   const education = detail('education', row.educations.length ? null : t('missing'), row.educations.length);
   if (row.educations.length) {
@@ -378,6 +444,9 @@ function renderDetail() {
   }
 }
 $('close').addEventListener('click', () => $('detail').close());
+$('detail').addEventListener('close', () => {
+  (detailTrigger.isConnected ? detailTrigger : $('results-title')).focus();
+});
 
 translate();
 try {
@@ -404,7 +473,7 @@ try {
   $('overview').hidden = false;
   $('load-status').hidden = true;
   $('skip').disabled = false;
-  $('apply').disabled = false;
+  $('start').disabled = false;
 } catch (error) {
   console.error(error);
   $('load-status').dataset.t = 'failed';

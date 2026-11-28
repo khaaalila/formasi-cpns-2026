@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pencarian Formasi CASN 2026</title>
+  <title>Temukan formasi CASN 2026</title>
   <meta name="description" content="Cari formasi CASN Nasional 2026 berdasarkan pendidikan, usia, lokasi penempatan, dan jenis formasi.">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -11,8 +11,7 @@
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <strong class="brand"><span class="mark" aria-hidden="true"></span> CASN 2026</strong>
-      <button id="back" type="button" data-t="back" hidden>Screening awal</button>
+      <button id="back" class="brand" type="button"><span class="mark" aria-hidden="true"></span> CASN 2026</button>
       <div class="languages" role="group" aria-label="Bahasa / Language">
         <button type="button" data-lang="id" lang="id" aria-pressed="true">Indonesia</button>
         <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
@@ -20,75 +19,96 @@
     </div>
   </header>
   <main class="wrap">
-    <section id="hero" class="hero">
+    <section id="hero" class="hero" aria-labelledby="welcome-title">
       <div class="hero-copy">
-        <p class="snapshot" id="snapshot"></p>
-        <h1 id="welcome-title" tabindex="-1" data-t="title">Cari Formasi CASN 2026</h1>
+        <h1 id="welcome-title" tabindex="-1" data-t="title">Temukan formasi CASN 2026</h1>
         <p data-t="intro">Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.</p>
-        <button id="skip" type="button" class="light" data-t="skip" disabled>Lewati</button>
+        <div class="hero-actions">
+          <button id="start" type="button" class="primary" data-t="start" disabled>Mulai panduan</button>
+          <button id="skip" type="button" data-t="skip" disabled>Lihat semua formasi</button>
+        </div>
       </div>
-      <dl id="overview" class="overview" hidden></dl>
+      <div class="snapshot-panel">
+        <p id="snapshot" class="snapshot"></p>
+        <dl id="overview" class="overview" hidden></dl>
+        <p id="load-status" role="status" data-t="loading">Memuat data BKN…</p>
+      </div>
     </section>
-    <p id="load-status" role="status" data-t="loading">Memuat data BKN…</p>
-    <div id="workspace">
+    <section id="guide" class="panel" aria-labelledby="guide-title" hidden>
+      <div class="guide-progress">
+        <p id="step-progress"></p>
+        <progress id="progress" max="2" value="1" aria-labelledby="step-progress"></progress>
+      </div>
+      <h1 id="guide-title" tabindex="-1" data-t="stepOne">Pendidikan dan usia</h1>
+      <p id="guide-help" data-t="optional">Semua isian opsional.</p>
+      <div id="guide-fields"></div>
+      <div class="guide-actions">
+        <button id="guide-back" type="button" data-t="back">Kembali</button>
+        <button id="apply" type="submit" form="filter-form" class="primary" data-t="continue">Lanjut</button>
+      </div>
+      <button id="guide-skip" class="quiet" type="button" data-t="skip">Lihat semua formasi</button>
+    </section>
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="section-head">
+        <h1 id="results-title" tabindex="-1" data-t="results">Daftar formasi</h1>
+        <button id="saved" type="button" aria-pressed="false"></button>
+      </div>
+      <div class="toolbar">
+        <label><span data-t="search">Cari formasi</span><input id="search" type="search" data-placeholder="searchHint"></label>
+        <label><span data-t="sort">Urutkan</span><select id="sort"><option value="source" data-t="sourceOrder">Urutan data BKN</option><option value="quota" data-t="quotaOrder">Kuota terbesar</option></select></label>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div id="totals" class="totals" role="status"></div>
+      <p class="quota-note" data-t="quotaNote"></p>
       <button id="toggle-filters" type="button" data-t="filters" aria-controls="filters" aria-expanded="false" hidden>Filter formasi</button>
-      <section id="filters" class="panel" aria-labelledby="filter-title">
-        <div class="section-head">
-          <div>
-            <h2 id="filter-title" data-t="screen">Screening awal</h2>
-            <p id="filter-help" data-t="optional">Semua isian opsional.</p>
-          </div>
-          <button id="reset" type="button" data-t="reset" hidden>Reset filter</button>
+      <div class="catalog">
+        <aside id="filters" class="panel" aria-labelledby="filter-title">
+          <h2 id="filter-title" data-t="filters">Filter formasi</h2>
+          <div id="catalog-fields"></div>
+          <button id="reset" type="button" data-t="reset">Reset filter</button>
+        </aside>
+        <div class="catalog-results">
+          <div id="cards" class="cards"></div>
+          <nav id="pages" class="pages" aria-labelledby="page-label" hidden>
+            <button id="previous" type="button" data-t="previous">Sebelumnya</button>
+            <span id="page-label"></span>
+            <button id="next" type="button" data-t="next">Berikutnya</button>
+          </nav>
         </div>
-        <form id="filter-form" aria-describedby="filter-help">
-          <div class="fields">
-            <label><span data-t="education">Pendidikan / jurusan</span><input id="education" type="search" list="education-options" autocomplete="off" data-placeholder="educationHint"><datalist id="education-options"></datalist></label>
-            <label><span data-t="age">Usia</span><input id="age" type="number" min="1" step="1" inputmode="numeric" data-placeholder="ageHint"></label>
-            <label><span data-t="location">Lokasi penempatan</span><input id="location" type="search" list="location-options" autocomplete="off" data-placeholder="locationHint"><datalist id="location-options"></datalist></label>
-            <label><span data-t="type">Jenis formasi</span><select id="type"><option value="" data-t="allTypes">Semua jenis</option><option value="special" data-t="special">Semua formasi khusus</option></select></label>
-          </div>
-          <details id="advanced" hidden>
-            <summary data-t="advanced">Filter lanjutan</summary>
-            <div class="advanced-fields">
-              <label><span data-t="agency">Instansi</span><select id="agency"><option value="" data-t="allAgencies">Semua instansi</option></select></label>
-              <label><span data-t="test">Tes bahasa Inggris</span><select id="test" aria-describedby="test-help">
-                <option value="" data-t="allTests">Semua</option>
-                <option value="unlistedTest" data-t="unlistedTest">Tes Inggris tidak tercantum di BKN</option>
-                <option value="requiredTest" data-t="requiredTest">Tes Inggris wajib</option>
-              </select></label>
-              <p id="test-help" data-t="testHelp">Periksa pengumuman instansi untuk ketentuan lengkap.</p>
-              <fieldset>
-                <legend data-t="salary">Kisaran penghasilan (Rp)</legend>
-                <label><span data-t="salaryMin">Minimum</span><input id="salaryMin" type="number" min="0" step="1" inputmode="numeric" aria-describedby="salary-help salary-error"></label>
-                <label><span data-t="salaryMax">Maksimum</span><input id="salaryMax" type="number" min="0" step="1" inputmode="numeric" aria-describedby="salary-help salary-error"></label>
-                <p id="salary-help" data-t="salaryHelp">Kisaran yang beririsan ikut ditampilkan.</p>
-                <p id="salary-error" role="status" hidden></p>
-              </fieldset>
-            </div>
-          </details>
-          <button id="apply" class="primary" data-t="view" disabled>Lihat Formasi</button>
-        </form>
-      </section>
-      <section id="results" aria-labelledby="results-title" hidden>
-        <div class="section-head">
-          <h2 id="results-title" tabindex="-1" data-t="results">Daftar formasi</h2>
-          <button id="saved" type="button" aria-pressed="false"></button>
+      </div>
+    </section>
+    <form id="filter-form" novalidate hidden>
+      <div id="profile-fields" class="fields">
+        <label><span data-t="education">Pendidikan / jurusan</span><input id="education" type="search" list="education-options" autocomplete="off" data-placeholder="educationHint"><datalist id="education-options"></datalist></label>
+        <div>
+          <label><span data-t="age">Usia</span><input id="age" type="number" min="1" step="1" inputmode="numeric" data-placeholder="ageHint" aria-describedby="age-error"></label>
+          <p id="age-error" class="field-error" role="status" hidden></p>
         </div>
-        <div class="toolbar">
-          <label><span data-t="search">Cari formasi</span><input id="search" type="search" data-placeholder="searchHint"></label>
-          <label><span data-t="sort">Urutkan</span><select id="sort"><option value="source" data-t="sourceOrder">Urutan data BKN</option><option value="quota" data-t="quotaOrder">Kuota terbesar</option></select></label>
+      </div>
+      <div id="placement-fields" class="fields">
+        <label><span data-t="location">Lokasi penempatan</span><input id="location" type="search" list="location-options" autocomplete="off" data-placeholder="locationHint"><datalist id="location-options"></datalist></label>
+        <label><span data-t="type">Jenis formasi</span><select id="type" aria-describedby="type-example"><option value="" data-t="allTypes">Semua jenis</option><option value="special" data-t="special">Semua formasi khusus</option></select><small id="type-example" data-t="typeHint">Contoh, formasi umum.</small></label>
+      </div>
+      <details id="advanced">
+        <summary data-t="advanced">Filter lanjutan</summary>
+        <div class="advanced-fields">
+          <label><span data-t="agency">Instansi</span><select id="agency"><option value="" data-t="allAgencies">Semua instansi</option></select></label>
+          <label><span data-t="test">Tes bahasa Inggris</span><select id="test" aria-describedby="test-help">
+            <option value="" data-t="allTests">Semua</option>
+            <option value="unlistedTest" data-t="unlistedTest">Tes Inggris tidak tercantum di BKN</option>
+            <option value="requiredTest" data-t="requiredTest">Tes Inggris wajib</option>
+          </select></label>
+          <p id="test-help" data-t="testHelp">Periksa pengumuman instansi untuk ketentuan lengkap.</p>
+          <fieldset>
+            <legend data-t="salary">Kisaran penghasilan (Rp)</legend>
+            <label><span data-t="salaryMin">Minimum</span><input id="salaryMin" type="number" min="0" step="1" inputmode="numeric" aria-describedby="salary-help salary-error"></label>
+            <label><span data-t="salaryMax">Maksimum</span><input id="salaryMax" type="number" min="0" step="1" inputmode="numeric" aria-describedby="salary-help salary-error"></label>
+            <p id="salary-help" data-t="salaryHelp">Kisaran yang beririsan ikut ditampilkan.</p>
+            <p id="salary-error" role="status" hidden></p>
+          </fieldset>
         </div>
-        <div id="chips" class="chips"></div>
-        <div id="totals" class="totals" role="status" aria-live="polite"></div>
-        <p class="quota-note" data-t="quotaNote"></p>
-        <div id="cards" class="cards"></div>
-        <nav id="pages" class="pages" aria-labelledby="page-label" hidden>
-          <button id="previous" type="button" data-t="previous">Sebelumnya</button>
-          <span id="page-label"></span>
-          <button id="next" type="button" data-t="next">Berikutnya</button>
-        </nav>
-      </section>
-    </div>
+      </details>
+    </form>
   </main>
   <footer class="wrap footer">
     <span>CASN 2026</span>
