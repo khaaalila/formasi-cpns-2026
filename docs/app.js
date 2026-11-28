@@ -4,7 +4,7 @@ const messages = {
   id: {
     title: 'Temukan formasi CASN 2026',
     intro: 'Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.',
-    start: 'Mulai panduan', skip: 'Lihat semua formasi', home: 'Beranda CASN 2026',
+    start: 'Mulai panduan', skip: 'Lihat semua formasi', home: 'Beranda PegaB',
     optional: 'Semua isian opsional.', back: 'Kembali', continue: 'Lanjut',
     step: 'Pertanyaan', guideHeading: 'Temukan formasi yang cocok', matching: 'Formasi cocok',
     skipQuestion: 'Lewati pertanyaan ini', editGuide: 'Ubah screening', notSet: 'Belum diisi',
@@ -12,7 +12,7 @@ const messages = {
     askAge: 'Berapa usia Anda saat mendaftar?', helpAge: 'Hasil mengikuti batas usia masing-masing formasi.',
     askLocation: 'Di mana Anda ingin ditempatkan?', helpLocation: 'Ketik nama wilayah atau unit penempatan.',
     askType: 'Jenis formasi apa yang Anda cari?', helpType: 'Pilih kategori atau biarkan semua jenis tetap tampil.',
-    detailPanel: 'Detail formasi', ageError: 'Masukkan usia dalam tahun sebagai bilangan bulat minimal 1.',
+    detailPanel: 'Pratinjau formasi', ageError: 'Masukkan usia dalam tahun sebagai bilangan bulat minimal 1.',
     filters: 'Filter formasi',
     reset: 'Reset filter', education: 'Pendidikan / jurusan', age: 'Usia',
     location: 'Lokasi penempatan', type: 'Jenis formasi', allTypes: 'Semua jenis',
@@ -40,7 +40,7 @@ const messages = {
   en: {
     title: 'Find CASN 2026 vacancies',
     intro: 'Explore vacancies across agencies by education and placement location.',
-    start: 'Start guide', skip: 'View all vacancies', home: 'CASN 2026 home',
+    start: 'Start guide', skip: 'View all vacancies', home: 'PegaB home',
     optional: 'All fields are optional.', back: 'Back', continue: 'Continue',
     step: 'Question', guideHeading: 'Find vacancies that fit', matching: 'Matching vacancies',
     skipQuestion: 'Skip this question', editGuide: 'Edit screening', notSet: 'Not set',
@@ -48,7 +48,7 @@ const messages = {
     askAge: 'How old will you be when you apply?', helpAge: 'Results follow the age limits for each vacancy.',
     askLocation: 'Where would you like to work?', helpLocation: 'Enter a region or placement unit.',
     askType: 'What type of vacancy are you looking for?', helpType: 'Choose a category or keep all vacancy types visible.',
-    detailPanel: 'Vacancy details', ageError: 'Enter your age in years as a whole number of at least 1.',
+    detailPanel: 'Vacancy preview', ageError: 'Enter your age in years as a whole number of at least 1.',
     filters: 'Vacancy filters',
     reset: 'Reset filters', education: 'Education / major', age: 'Age',
     location: 'Placement location', type: 'Vacancy type', allTypes: 'All types',
@@ -98,6 +98,7 @@ let savedOnly = false;
 let page = 0;
 let currentDetail;
 let selectedRow;
+let previewRequested = false;
 let detailTrigger;
 const pageSize = 24;
 const questions = ['education', 'age', 'location', 'type'];
@@ -124,7 +125,7 @@ function element(parent, tag, value, className) {
 
 function translate() {
   document.documentElement.lang = language;
-  document.title = t('title');
+  document.title = t('title') + ' | PegaB';
   $('back').setAttribute('aria-label', t('home'));
   $('detail-panel').setAttribute('aria-label', t('detailPanel'));
   $('age-error').textContent = t('ageError');
@@ -420,6 +421,7 @@ function render() {
 
   renderStats($('totals'), summarize(matching));
 
+  $('catalog').append($('detail-panel'));
   $('cards').replaceChildren();
   if (!matching.length) {
     const empty = element($('cards'), 'div', null, 'empty');
@@ -439,7 +441,10 @@ function render() {
     }
   }
   const visible = matching.slice(page * pageSize, (page + 1) * pageSize);
-  selectedRow = visible.includes(selectedRow) ? selectedRow : visible[0];
+  if (!visible.includes(selectedRow)) {
+    selectedRow = visible[0];
+    previewRequested = false;
+  }
   visible.forEach(renderCard);
   renderInlineDetail();
   $('pages').hidden = pageCount <= 1;
@@ -450,7 +455,20 @@ function render() {
 
 function renderCard(row) {
   const card = element($('cards'), 'article', null, 'card');
-  element(card, 'h2', row.nama_jabatan).lang = 'id';
+  card.id = 'card-' + row.id;
+  const title = element(card, 'h2');
+  const preview = element(title, 'button', row.nama_jabatan, 'card-title');
+  preview.id = 'preview-' + row.id;
+  preview.lang = 'id';
+  preview.setAttribute('aria-controls', 'detail-panel');
+  card.addEventListener('click', event => {
+    if (event.target.closest('.card-actions, #detail-panel')) return;
+    $('preview-' + selectedRow.id).removeAttribute('aria-current');
+    selectedRow = row;
+    previewRequested = true;
+    renderInlineDetail();
+    $('inline-detail').scrollTop = 0;
+  });
   element(card, 'p', row.instansi, 'meta').lang = 'id';
   element(card, 'p', row.lokasi_formasi, 'clamp').lang = 'id';
   element(card, 'p', t('opening') + ' ' + number(row.jumlah), 'quota');
@@ -463,20 +481,13 @@ function renderCard(row) {
   const actions = element(card, 'div', null, 'card-actions');
   const details = element(actions, 'button', t('details'));
   details.id = 'details-' + row.id;
+  details.setAttribute('aria-haspopup', 'dialog');
   details.addEventListener('click', () => {
-    if (desktopDetail.matches) {
-      $('details-' + selectedRow.id)?.removeAttribute('aria-current');
-      selectedRow = row;
-      renderInlineDetail();
-      $('inline-detail').scrollTop = 0;
-      $('inline-title').focus({ preventScroll: true });
-    } else {
-      detailTrigger = details;
-      currentDetail = row;
-      renderDetail(row, $('detail-content'), 'detail-title');
-      $('detail').scrollTop = 0;
-      $('detail').showModal();
-    }
+    detailTrigger = details;
+    currentDetail = row;
+    renderDetail(row, $('detail-content'), 'detail-title');
+    $('detail').scrollTop = 0;
+    $('detail').showModal();
   });
   const saveButton = element(actions, 'button');
   saveButton.id = 'save-' + row.id;
@@ -497,18 +508,22 @@ function toggleSave(row) {
     $('saved').focus();
   } else {
     renderSaveButton($('save-' + row.id), row);
-    if (desktopDetail.matches && selectedRow === row) renderSaveButton($('inline-save'), row);
+    if (selectedRow === row && $('inline-save')) renderSaveButton($('inline-save'), row);
     $('saved').textContent = t('savedList') + ' (' + number(saved.size) + ')';
   }
 }
 
 function renderInlineDetail() {
-  $('detail-panel').hidden = !desktopDetail.matches || !selectedRow;
-  if ($('detail-panel').hidden) return;
-  $('details-' + selectedRow.id).setAttribute('aria-current', 'true');
-  const content = $('inline-detail');
-  renderDetail(selectedRow, content, 'inline-title');
+  const panel = $('detail-panel');
   const row = selectedRow;
+  panel.hidden = !row || (!desktopDetail.matches && !previewRequested);
+  if (panel.hidden) return;
+
+  const target = desktopDetail.matches ? $('catalog') : $('card-' + row.id);
+  if (panel.parentElement !== target) target.append(panel);
+  $('preview-' + row.id).setAttribute('aria-current', 'true');
+  const content = $('inline-detail');
+  renderDetail(row, content, 'inline-title', true);
   const button = element(content, 'button', null, 'primary');
   button.id = 'inline-save';
   renderSaveButton(button, row);
@@ -516,12 +531,12 @@ function renderInlineDetail() {
 }
 
 desktopDetail.addEventListener('change', () => {
-  if (view !== 'catalog') return;
-  if (!desktopDetail.matches && $('detail-panel').contains(document.activeElement)) {
-    $('details-' + selectedRow.id)?.focus();
-  }
-  if (selectedRow) $('details-' + selectedRow.id).removeAttribute('aria-current');
+  if (view !== 'catalog' || !selectedRow) return;
+  const transferFocus = $('detail-panel').contains(document.activeElement);
+  const preview = $('preview-' + selectedRow.id);
+  preview.removeAttribute('aria-current');
   renderInlineDetail();
+  if (transferFocus) preview.focus({ preventScroll: true });
 });
 
 const money = value => new Intl.NumberFormat(locale(), {
@@ -535,7 +550,7 @@ function range(min, max, format) {
   return min === max ? format(min) : format(min) + ' – ' + format(max);
 }
 
-function renderDetail(row, content, titleId) {
+function renderDetail(row, content, titleId, summary = false) {
   content.replaceChildren();
   const title = element(content, 'h2', row.nama_jabatan);
   title.id = titleId;
@@ -555,6 +570,7 @@ function renderDetail(row, content, titleId) {
   detail('age', range(row.usia_min, row.usia_max, value => number(value) + ' ' + t('years')));
   detail('test', t(row.english));
   detail('income', range(row.penghasilan_min, row.penghasilan_max, money));
+  if (summary) return;
   const education = detail('education', row.educations.length ? null : t('missing'), row.educations.length);
   if (row.educations.length) {
     const items = element(education, 'ul');
