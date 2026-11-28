@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pencarian Formasi CASN 2026</title>
+  <meta name="description" content="Cari formasi CASN Nasional 2026 berdasarkan pendidikan, usia, lokasi penempatan, dan jenis formasi.">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <strong class="brand"><span class="mark" aria-hidden="true">C</span> CASN 2026</strong>
+      <strong class="brand"><span class="mark" aria-hidden="true"></span> CASN 2026</strong>
       <div class="languages" role="group" aria-label="Bahasa / Language">
         <button type="button" data-lang="id" lang="id" aria-pressed="true">Indonesia</button>
         <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
@@ -19,11 +20,13 @@
   </header>
   <main class="wrap">
     <section class="hero">
-      <div>
+      <div class="hero-copy">
+        <p class="snapshot" id="snapshot"></p>
         <h1 data-t="title">Cari Formasi CASN 2026</h1>
         <p data-t="intro">Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.</p>
+        <button id="skip" type="button" class="light" data-t="skip" disabled>Lewati</button>
       </div>
-      <button id="skip" type="button" class="light" data-t="skip" disabled>Lewati</button>
+      <dl id="overview" class="overview" hidden></dl>
     </section>
     <section id="filters" class="panel" aria-labelledby="filter-title">
       <div class="section-head">
@@ -65,7 +68,7 @@
     </section>
   </main>
   <footer class="wrap footer">
-    <span id="snapshot"></span>
+    <span>CASN 2026</span>
     <a href="https://sscasn.bkn.go.id/daftar-formasi/" data-t="official">Daftar formasi resmi SSCASN</a>
   </footer>
   <dialog id="detail" aria-labelledby="detail-title">

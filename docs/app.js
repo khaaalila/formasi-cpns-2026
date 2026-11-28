@@ -1,6 +1,6 @@
 const messages = {
   id: {
-    title: 'Cari Formasi CASN 2026',
+    title: 'Temukan formasi CASN 2026',
     intro: 'Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.',
     skip: 'Lewati', screen: 'Screening awal', optional: 'Semua isian opsional.',
     filters: 'Filter formasi', live: 'Hasil diperbarui saat filter diubah.',
@@ -56,6 +56,7 @@ const savedIds = getStored('saved');
 const saved = new Set(Array.isArray(savedIds) ? savedIds : []);
 let language = getStored('lang') === 'en' ? 'en' : 'id';
 let snapshot;
+let overview;
 let rows = [];
 let browsing = false;
 let savedOnly = false;
@@ -94,7 +95,10 @@ function translate() {
   document.querySelectorAll('[data-lang]').forEach(node => {
     node.setAttribute('aria-pressed', node.dataset.lang === language);
   });
-  if (snapshot) $('snapshot').textContent = t('snapshot') + ' ' + fmtDate(snapshot);
+  if (snapshot) {
+    $('snapshot').textContent = t('snapshot') + ' ' + fmtDate(snapshot);
+    renderStats($('overview'), overview, true);
+  }
   if (browsing) render();
   if ($('detail').open) renderDetail();
 }
@@ -176,6 +180,28 @@ for (const [id, offset] of [['previous', -1], ['next', 1]]) {
   });
 }
 
+function summarize(vacancies) {
+  return {
+    count: vacancies.length,
+    agencies: new Set(vacancies.map(row => row.instansi)).size,
+    quota: vacancies.reduce((sum, row) => sum + row.jumlah, 0)
+  };
+}
+
+function renderStats(target, totals, definitionList = false) {
+  target.replaceChildren();
+  for (const [label, value] of Object.entries(totals)) {
+    const stat = element(target, 'div');
+    if (definitionList) {
+      element(stat, 'dt', t(label));
+      element(stat, 'dd', number(value));
+    } else {
+      element(stat, 'strong', number(value));
+      element(stat, 'span', t(label));
+    }
+  }
+}
+
 function render() {
   const matching = filterRows();
   const pageCount = Math.ceil(matching.length / pageSize);
@@ -197,17 +223,7 @@ function render() {
     });
   }
 
-  $('totals').replaceChildren();
-  const totals = {
-    count: matching.length,
-    agencies: new Set(matching.map(row => row.instansi)).size,
-    quota: matching.reduce((sum, row) => sum + row.jumlah, 0)
-  };
-  for (const [label, value] of Object.entries(totals)) {
-    const stat = element($('totals'), 'div');
-    element(stat, 'strong', number(value));
-    element(stat, 'span', t(label));
-  }
+  renderStats($('totals'), summarize(matching));
 
   $('cards').replaceChildren();
   if (!matching.length) {
@@ -226,7 +242,9 @@ function renderCard(row) {
   element(card, 'h3', row.nama_jabatan).lang = 'id';
   element(card, 'p', row.lokasi_formasi, 'clamp').lang = 'id';
   if (row.nama_pendidikan) element(card, 'p', row.nama_pendidikan, 'clamp').lang = 'id';
-  element(card, 'p', row.jenis_formasi + ' · ' + t('quota') + ' ' + number(row.jumlah), 'meta');
+  const facts = element(card, 'div', null, 'card-facts');
+  element(facts, 'span', row.jenis_formasi, 'tag').lang = 'id';
+  element(facts, 'span', t('quota') + ' ' + number(row.jumlah), 'quota');
   const actions = element(card, 'div', null, 'card-actions');
   element(actions, 'button', t('details')).addEventListener('click', () => {
     currentDetail = row;
@@ -317,6 +335,8 @@ try {
   populateOptions('location', rows.map(row => row.lokasi_formasi), 'list');
   populateOptions('type', rows.map(row => row.jenis_formasi), 'select');
   snapshot = data.date;
+  overview = summarize(rows);
+  $('overview').hidden = false;
   $('load-status').hidden = true;
   $('skip').disabled = false;
   $('apply').disabled = false;
