@@ -4,7 +4,7 @@ Cari formasi lintas instansi dalam Bahasa Indonesia atau English. Gunakan screen
 
 ## Data
 
-Data terakhir diambil pada **30 November 2026 (WIB)** dari [endpoint JSON BKN](https://api-rekrutmen.bkn.go.id/portal/api/spf). Snapshot [`docs/formasi.json`](docs/formasi.json) mencakup event **Seleksi CASN Nasional 2026** dengan **6.403 formasi**, **15 instansi**, dan **90.281 kebutuhan**. Situs membaca snapshot tersebut saat dibuka. Jumlah pelamar per formasi tidak tersedia di snapshot.
+Data terakhir diambil pada **30 November 2026 pukul 18.02 WIB** dari [endpoint JSON BKN](https://api-rekrutmen.bkn.go.id/portal/api/spf). Snapshot [`docs/formasi.json`](docs/formasi.json) mencakup event **Seleksi CASN Nasional 2026** dengan **9.870 formasi**, **18 instansi**, dan **105.770 kebutuhan**. Situs membaca snapshot tersebut saat dibuka. Jumlah pelamar per formasi tidak tersedia di snapshot.
 
 Periksa pengumuman dan ketentuan terbaru di [portal resmi SSCASN](https://sscasn.bkn.go.id/daftar-formasi/).
 
