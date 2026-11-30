@@ -16,12 +16,18 @@ test('stage filters distinguish the CPNS sequence from confirmed SKB methods', (
   assert.equal(matches('Badan Gizi Nasional', 'additionalTests'), false);
 });
 
-test('CPNS selection information covers every agency in the current snapshot', () => {
+test('CPNS selection information identifies the agency awaiting SKB details', () => {
+  const pendingAgencies = new Set();
   for (const row of rows) {
     const selection = selectionFor(row);
-    assert(selection?.description, row.instansi);
+    if (!selection) {
+      pendingAgencies.add(row.instansi);
+      continue;
+    }
+    assert(selection.description, row.instansi);
     assert.equal(new URL(selection.source).protocol, 'https:');
   }
+  assert.deepEqual([...pendingAgencies], ['Kementerian Imigrasi dan Pemasyarakatan']);
   assert.equal(selectionFor({ jenis_pengadaan: 'PPPK', instansi: 'Kementerian Agama' }), null);
 });
 

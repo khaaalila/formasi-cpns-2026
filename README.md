@@ -9,7 +9,7 @@ Cari formasi lintas instansi dalam Bahasa Indonesia atau English. Gunakan screen
 
 ## Data
 
-Data terakhir diambil pada **30 November 2026 pukul 18.02 WIB** dari [endpoint JSON BKN](https://api-rekrutmen.bkn.go.id/portal/api/spf). Snapshot [`docs/formasi.json`](docs/formasi.json) mencakup event **Seleksi CASN Nasional 2026** dengan **9.870 formasi**, **18 instansi**, dan **105.770 kebutuhan**. Situs membaca snapshot tersebut saat dibuka. Jumlah pelamar per formasi tidak tersedia di snapshot.
+Data terakhir diambil pada **30 November 2026 pukul 19.58 WIB** dari [endpoint JSON BKN](https://api-rekrutmen.bkn.go.id/portal/api/spf). Snapshot [`docs/formasi.json`](docs/formasi.json) mencakup event **Seleksi CASN Nasional 2026** dengan **10.076 formasi**, **19 instansi**, dan **116.399 kebutuhan**. Situs membaca snapshot tersebut saat dibuka. Jumlah pelamar per formasi tidak tersedia di snapshot.
 
 Periksa pengumuman dan ketentuan terbaru di [portal resmi SSCASN](https://sscasn.bkn.go.id/daftar-formasi/).
 
@@ -69,7 +69,7 @@ Periksa pengumuman dan ketentuan terbaru di [portal resmi SSCASN](https://sscasn
 
 ### Memperbarui rincian tahapan seleksi
 
-Snapshot BKN menyediakan `jenis_pengadaan`, `instansi`, dan `nama_jabatan`. Alur umum CPNS berasal dari [pengumuman BKN](https://www.bkn.go.id/dimulai-27-november-bkn-siapkan-proses-pendaftaran-casn-2026-2027-yang-lebih-sederhana-mudah-dan-transparan/). Rincian SKB disimpan di [`docs/selection.mjs`](docs/selection.mjs) dan ditampilkan di **Lihat detail**. Modul tersebut memuat ringkasan dan tautan untuk 18 instansi pada snapshot 30 November 2026.
+Snapshot BKN menyediakan `jenis_pengadaan`, `instansi`, dan `nama_jabatan`. Alur umum CPNS berasal dari [pengumuman BKN](https://www.bkn.go.id/dimulai-27-november-bkn-siapkan-proses-pendaftaran-casn-2026-2027-yang-lebih-sederhana-mudah-dan-transparan/). Rincian SKB disimpan di [`docs/selection.mjs`](docs/selection.mjs) dan ditampilkan di **Lihat detail**. Modul tersebut memuat ringkasan dan tautan untuk 18 dari 19 instansi pada snapshot 30 November 2026. Formasi Kementerian Imigrasi dan Pemasyarakatan menampilkan alur umum CPNS, tautan BKN, dan flag **Cek lagi ke sumber** karena rincian SKB instansinya belum terverifikasi.
 
 1. Setelah menyiapkan snapshot baru, jalankan perintah berikut dari direktori repositori untuk mendapatkan daftar instansi dan jabatan yang perlu dicocokkan.
 
