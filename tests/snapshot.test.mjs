@@ -1,10 +1,34 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { englishRequirement, matchesIncome, matchesType } from '../docs/criteria.mjs';
+import { competitionScore, englishRequirement, matchesIncome, matchesType, searchMatcher } from '../docs/criteria.mjs';
 
 const { rows, date } = JSON.parse(readFileSync(new URL('../docs/formasi.json', import.meta.url)));
 const quota = vacancies => vacancies.reduce((sum, row) => sum + row.jumlah, 0);
+
+test('education search matches a single qualification and preserves general search', () => {
+  const query = 's-1 pendidikan guru pendidikan anak usia dini';
+  const indexed = rows.map(row => ({
+    educationKeys: row.nama_pendidikan.toLowerCase().split(' | '),
+    searchKey: [row.nama_jabatan, row.nama_pendidikan, row.lokasi_formasi, row.instansi].join(' ').toLowerCase()
+  }));
+  const options = new Set(indexed.flatMap(row => row.educationKeys));
+  const expected = indexed.filter(row => row.educationKeys.includes(query));
+  assert.equal(expected.length, 116);
+  assert.deepEqual(indexed.filter(searchMatcher(query, options)), expected);
+  assert.deepEqual(indexed.filter(searchMatcher(query.replace('s-1', 's1'), options)), expected);
+  const partial = searchMatcher('s-1 pendidikan guru pendidikan anak usia', options);
+  assert(partial(expected[0]));
+  assert(!partial({ educationKeys: ['s-1 pendidikan agama islam', 's-2 pendidikan islam anak usia dini'] }));
+  assert(searchMatcher('dosen asisten', options)({ searchKey: 'dosen tetap asisten ahli' }));
+});
+
+test('competition uses distinct eligible majors per opening and puts missing data last', () => {
+  assert.equal(competitionScore(['a', 'a', 'b'], 4), 0.5);
+  assert.equal(competitionScore(['a', 'b'], 1), 2);
+  assert.equal(competitionScore([], 4), Infinity);
+  assert.equal(competitionScore(['a'], 0), Infinity);
+});
 
 test('snapshot agrees with published BKN totals', () => {
   assert.equal(date, '2026-11-30');

@@ -25,8 +25,8 @@
         <h1 id="welcome-title" tabindex="-1" data-t="title">Temukan formasi CASN 2026</h1>
         <p data-t="intro">Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.</p>
         <div class="hero-actions">
-          <button id="start" type="button" class="primary" data-t="start" disabled>Mulai panduan</button>
-          <button id="skip" type="button" data-t="skip" disabled>Lihat semua formasi</button>
+          <button id="skip" type="button" class="primary" data-t="search" disabled>Cari formasi</button>
+          <button id="start" type="button" data-t="start" disabled>Cek kecocokan</button>
         </div>
       </div>
       <div class="snapshot-panel">
@@ -72,11 +72,11 @@
       </div>
       <div class="toolbar">
         <label><span data-t="search">Cari formasi</span><input id="search" type="search" data-placeholder="searchHint"></label>
-        <label><span data-t="sort">Urutkan</span><select id="sort"><option value="source" data-t="sourceOrder">Urutan data BKN</option><option value="quota" data-t="quotaOrder">Kuota terbesar</option><option value="income" data-t="incomeOrder">Penghasilan tertinggi</option></select></label>
+        <label><span data-t="sort">Urutkan</span><select id="sort"><option value="source" data-t="sourceOrder">Urutan data BKN</option><option value="quota" data-t="quotaOrder">Kuota terbesar</option><option value="income" data-t="incomeOrder">Penghasilan tertinggi</option><option value="competition" data-t="competitionOrder">Persaingan terendah</option></select></label>
       </div>
-      <div id="chips" class="chips"></div>
       <div id="totals" class="totals" role="status"></div>
       <p class="quota-note" data-t="quotaNote"></p>
+      <div id="chips" class="chips"></div>
       <button id="toggle-filters" type="button" data-t="filters" aria-controls="filters" aria-expanded="false" hidden>Filter formasi</button>
       <div id="catalog" class="catalog">
         <aside id="filters" class="panel" aria-labelledby="filter-title">
@@ -101,15 +101,15 @@
       <div id="education-field" class="fields">
         <label><span data-t="education">Pendidikan / jurusan</span><input id="education" type="search" list="education-options" autocomplete="off" data-placeholder="educationHint"><datalist id="education-options"></datalist></label>
       </div>
-      <div id="age-field" class="fields">
-        <label><span data-t="age">Usia</span><input id="age" type="number" min="1" step="1" inputmode="numeric" data-placeholder="ageHint" aria-describedby="age-error"></label>
-        <p id="age-error" class="field-error" role="status" hidden></p>
-      </div>
       <div id="location-field" class="fields">
         <label><span data-t="location">Lokasi penempatan</span><input id="location" type="search" list="location-options" autocomplete="off" data-placeholder="locationHint"><datalist id="location-options"></datalist></label>
       </div>
       <div id="type-field" class="fields">
         <label><span data-t="type">Jenis formasi</span><select id="type"><option value="" data-t="allTypes">Semua jenis</option><option value="special" data-t="special">Semua formasi khusus</option></select></label>
+      </div>
+      <div id="age-field" class="fields">
+        <label><span data-t="age">Usia</span><input id="age" type="number" min="1" step="1" inputmode="numeric" data-placeholder="ageHint" aria-describedby="age-error"></label>
+        <p id="age-error" class="field-error" role="status" hidden></p>
       </div>
       <details id="advanced">
         <summary data-t="advanced">Filter lanjutan</summary>
@@ -121,6 +121,14 @@
             <option value="requiredTest" data-t="requiredTest">Tes Inggris wajib</option>
           </select></label>
           <p id="test-help" data-t="testHelp">Periksa pengumuman instansi untuk ketentuan lengkap.</p>
+          <label><span data-t="selectionFilter">Tahapan tes</span><select id="selectionFilter" aria-describedby="selection-help">
+            <option value="" data-t="allTests">Semua</option>
+            <option value="skdOnly" data-t="skdOnly">SKD saja</option>
+            <option value="skdSkb" data-t="skdSkb">SKD → SKB</option>
+            <option value="catOnly" data-t="catOnly">SKD → SKB CAT tanpa tes tambahan</option>
+            <option value="additionalTests" data-t="additionalTests">SKD → SKB dengan tes tambahan</option>
+          </select></label>
+          <p id="selection-help" data-t="selectionHelp">Semua formasi CPNS di snapshot ini memiliki tahap SKB.</p>
           <fieldset>
             <legend data-t="salary">Kisaran penghasilan (Rp)</legend>
             <label><span data-t="salaryMin">Minimum</span><input id="salaryMin" type="number" min="0" step="1" inputmode="numeric" aria-describedby="salary-help salary-error"></label>

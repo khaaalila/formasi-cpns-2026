@@ -1,6 +1,11 @@
 # Pencarian Formasi CASN Nasional 2026
 
-Cari formasi lintas instansi dalam Bahasa Indonesia atau English. Gunakan screening opsional berdasarkan pendidikan, usia, lokasi penempatan, dan jenis formasi. Hasil dapat dicari, digabung dengan filter, dan diurutkan berdasarkan kuota terbesar. Buka detail untuk melihat pendidikan lengkap, persyaratan, rentang usia, dan penghasilan jika tersedia. Preferensi bahasa dan formasi tersimpan di browser.
+Cari formasi lintas instansi dalam Bahasa Indonesia atau English. Gunakan screening opsional berdasarkan pendidikan, usia, lokasi penempatan, dan jenis formasi. Hasil pencarian bisa digabung dengan filter dan diurutkan berdasarkan urutan data BKN, kuota terbesar, penghasilan tertinggi, atau persaingan terendah. Buka detail untuk melihat pendidikan lengkap, persyaratan, rentang usia, dan penghasilan jika tersedia. Preferensi bahasa dan formasi tersimpan di browser.
+
+## Pencarian dan urutan hasil
+
+- **Cari formasi** menerima kata kunci jabatan, pendidikan, lokasi, dan instansi. Jika pencarian diawali jenjang seperti `S-1` atau `D-IV`, jenjang dan teks jurusan dicocokkan dalam satu kualifikasi. Penulisan `S1` dan `S-1` sama-sama diterima. Nama kualifikasi lengkap yang tercantum dalam data dicocokkan persis. Misalnya, pencarian **S-1 Pendidikan Guru Pendidikan Anak Usia Dini** hanya menampilkan formasi yang mencantumkan kualifikasi tersebut.
+- **Persaingan terendah** mengurutkan dari rasio terkecil, yaitu jumlah jurusan unik yang memenuhi syarat dibagi kuota. Formasi dengan rasio sama mengikuti urutan data BKN. Formasi tanpa data jurusan atau kuota positif tampil di akhir. Rasio ini merupakan perkiraan karena snapshot belum memuat jumlah pelamar.
 
 ## Data
 
@@ -62,6 +67,21 @@ Periksa pengumuman dan ketentuan terbaru di [portal resmi SSCASN](https://sscasn
      cmp docs/formasi.json /tmp/formasi-tayang.json
    ```
 
+### Memperbarui rincian tahapan seleksi
+
+Snapshot BKN menyediakan `jenis_pengadaan`, `instansi`, dan `nama_jabatan`. Alur umum CPNS berasal dari [pengumuman BKN](https://www.bkn.go.id/dimulai-27-november-bkn-siapkan-proses-pendaftaran-casn-2026-2027-yang-lebih-sederhana-mudah-dan-transparan/). Rincian SKB disimpan di [`docs/selection.mjs`](docs/selection.mjs) dan ditampilkan di **Lihat detail**. Modul tersebut memuat ringkasan dan tautan untuk 18 instansi pada snapshot 30 November 2026.
+
+1. Setelah menyiapkan snapshot baru, jalankan perintah berikut dari direktori repositori untuk mendapatkan daftar instansi dan jabatan yang perlu dicocokkan.
+
+   ```bash
+   node -e 'const { rows } = require("./docs/formasi.json"); console.log([...new Set(rows.map(r => [r.jenis_pengadaan, r.instansi, r.nama_jabatan].join(" | ")))].sort().join("\n"))'
+   ```
+
+2. Buka kanal rekrutmen resmi tiap instansi. Ambil pengumuman pengadaan **CPNS 2026**, lampiran, serta perubahan atau klarifikasi terbaru. Cocokkan tahun, nomor pengumuman, dan nama instansi. Baca bagian tahapan seleksi serta tabel SKB. Catat jenis tes, bobot dalam SKB, syarat gugur, dan kelompok jabatan atau pendidikan yang disebut. Jika sumbernya salinan atau paparan, cantumkan tautannya dan beri label yang sesuai di situs.
+3. Tambahkan ringkasan instansi ke `agencies` di `docs/selection.mjs` dengan nama instansi dari snapshot. Urutan nilai tiap entri adalah ringkasan, URL sumber, penanda salinan, dan URL pendamping jika ada. Tambahkan ketentuan khusus di `selectionFor` setelah mencocokkan nama jabatan, jenjang, dan kualifikasi yang berlaku. Jika satu formasi memuat beberapa kualifikasi, tuliskan syarat tiap kelompok secara eksplisit. Jika sumber hanya memuat CAT atau jadwal, tuliskan sebatas informasi tersebut. Jadwal non-CAT saja belum cukup untuk menetapkan jenis tes atau cakupannya.
+4. Periksa flag **Cek lagi ke sumber**. `needsReview` bernilai `true` untuk sumber utama berupa salinan atau instansi dalam `agenciesWithUnclearAdditionalTests`. Tambahkan instansi ke daftar ini jika pengumuman resmi hanya menyebut jadwal, tidak memastikan cakupan tes tambahan, atau berbeda dengan paparan. Jika pengumuman cukup jelas tentang ada atau tidaknya tes tambahan, hapus instansi dari daftar dan gunakan tautan resmi. Formasi CPNS tanpa entri juga menampilkan flag dengan tautan BKN. Tautan sumber tetap tampil pada entri tanpa flag.
+5. Jalankan `node --test tests/*.test.mjs`. Buka situs lokal di Firefox, masuk ke daftar formasi dan klik **Lihat detail**. Periksa alur umum, aturan khusus jabatan, tautan sumber, dan tampilnya flag hanya pada kasus yang perlu ditinjau. Setelah perubahan dipublikasikan, buka detail yang sama di GitHub Pages dan cek sumbernya. Jika snapshot ikut berubah, bandingkan juga file yang tayang dengan langkah pembaruan snapshot di atas.
+
 ## Menjalankan situs
 
 Jalankan server lokal dari direktori repositori. Situs menggunakan HTML, CSS, dan JavaScript tanpa langkah build.
@@ -80,6 +100,7 @@ Situs menggunakan folder `docs/` pada branch `main`. Di **Settings → Pages**, 
 
 - **Formasi khusus** mencakup tiga kategori BKN, yaitu penyandang disabilitas, lulusan terbaik, dan putra/putri Papua.
 - **Tes bahasa Inggris** ditandai dari teks persyaratan setiap baris dan penanda wajib BKN. “Tes Inggris tidak tercantum di BKN” berarti snapshot tidak menyebutkan tes tersebut. Periksa pengumuman instansi untuk ketentuan lengkap.
+- **Tahapan tes** menyaring formasi berdasarkan urutan SKD dan SKB. **SKD saja** kosong untuk snapshot CPNS ini. **SKD → SKB** mencakup seluruh formasi CPNS. Dua pilihan yang lebih spesifik memakai pengumuman resmi yang menetapkan SKB CAT saja atau mencantumkan tes tambahan untuk seluruh formasi instansi. Perbarui daftar di `docs/selection.mjs` saat ketentuan tersebut berubah.
 - **Kisaran penghasilan** mencocokkan interval yang beririsan, termasuk batas yang sama. Formasi tanpa data penghasilan tetap tampil ketika kedua batas kosong.
 
-Jalankan uji snapshot dan aturan filter dengan `node --test tests/snapshot.test.mjs`.
+Jalankan seluruh tes dengan `node --test tests/*.test.mjs`, termasuk uji snapshot, pencarian kualifikasi, rasio persaingan, filter, dan tahapan seleksi.

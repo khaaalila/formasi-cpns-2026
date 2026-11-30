@@ -1,10 +1,17 @@
-import { englishRequirement, matchesIncome, matchesType } from './criteria.mjs';
+import { competitionScore, englishRequirement, matchesIncome, matchesType, searchMatcher } from './criteria.mjs';
+import { matchesSelectionStages, nationalSelectionSource, selectionFor } from './selection.mjs';
 
 const messages = {
   id: {
+    selection: 'Tahapan seleksi CPNS', selectionStages: 'Seleksi administrasi → SKD → SKB',
+    selectionSource: 'Sumber resmi', selectionCopy: 'Salinan pengumuman atau paparan',
+    selectionReview: 'Cek lagi ke sumber', selectionFilter: 'Tahapan tes',
+    skdOnly: 'SKD saja', skdSkb: 'SKD → SKB',
+    catOnly: 'SKD → SKB CAT tanpa tes tambahan', additionalTests: 'SKD → SKB dengan tes tambahan',
+    selectionHelp: 'Semua formasi CPNS di snapshot ini memiliki tahap SKB.',
     title: 'Temukan formasi CASN 2026',
     intro: 'Temukan formasi lintas instansi sesuai pendidikan dan lokasi penempatan Anda.',
-    start: 'Mulai panduan', skip: 'Lihat semua formasi', home: 'Beranda PegaB',
+    start: 'Cek kecocokan', skip: 'Lihat semua formasi', home: 'Beranda PegaB',
     optional: 'Semua isian opsional.', back: 'Kembali', continue: 'Lanjut',
     step: 'Pertanyaan', guideHeading: 'Temukan formasi yang cocok', matching: 'Formasi cocok',
     skipQuestion: 'Lewati pertanyaan ini', editGuide: 'Ubah screening', notSet: 'Belum diisi',
@@ -21,7 +28,8 @@ const messages = {
     results: 'Daftar formasi', savedList: 'Tersimpan', search: 'Cari formasi',
     searchHint: 'Jabatan, pendidikan, lokasi, atau instansi', sort: 'Urutkan',
     sourceOrder: 'Urutan data BKN', quotaOrder: 'Kuota terbesar', incomeOrder: 'Penghasilan tertinggi', count: 'Formasi',
-    agencies: 'Instansi', quota: 'Total kuota', opening: 'Kuota', quotaNote: 'Gunakan kuota untuk membandingkan formasi. Data jumlah pelamar belum tersedia.',
+    competitionOrder: 'Persaingan terendah',
+    agencies: 'Instansi', quota: 'Total kuota', opening: 'Kuota', quotaNote: 'Perkiraan persaingan dihitung dari jumlah jurusan yang memenuhi syarat dibagi kuota. Data jumlah pelamar belum tersedia.',
     previous: 'Sebelumnya', next: 'Berikutnya', official: 'Daftar formasi resmi SSCASN',
     close: 'Tutup', snapshot: 'Data BKN per', details: 'Lihat detail', save: 'Simpan',
     unsave: 'Hapus dari simpanan', requirements: 'Persyaratan', income: 'Kisaran penghasilan',
@@ -38,9 +46,15 @@ const messages = {
     salaryError: 'Masukkan angka rupiah utuh dengan minimum tidak melebihi maksimum.'
   },
   en: {
+    selection: 'CPNS selection stages', selectionStages: 'Administrative screening → SKD → SKB',
+    selectionSource: 'Official source', selectionCopy: 'Copy of the announcement or briefing',
+    selectionReview: 'Check the source again', selectionFilter: 'Test stages',
+    skdOnly: 'SKD only', skdSkb: 'SKD → SKB',
+    catOnly: 'SKD → SKB CAT without additional tests', additionalTests: 'SKD → SKB with additional tests',
+    selectionHelp: 'All CPNS vacancies in this snapshot have an SKB stage.',
     title: 'Find CASN 2026 vacancies',
     intro: 'Explore vacancies across agencies by education and placement location.',
-    start: 'Start guide', skip: 'View all vacancies', home: 'PegaB home',
+    start: 'Check eligibility', skip: 'View all vacancies', home: 'PegaB home',
     optional: 'All fields are optional.', back: 'Back', continue: 'Continue',
     step: 'Question', guideHeading: 'Find vacancies that fit', matching: 'Matching vacancies',
     skipQuestion: 'Skip this question', editGuide: 'Edit screening', notSet: 'Not set',
@@ -57,7 +71,8 @@ const messages = {
     results: 'Vacancies', savedList: 'Saved', search: 'Search vacancies',
     searchHint: 'Job title, education, location, or agency', sort: 'Sort by',
     sourceOrder: 'BKN data order', quotaOrder: 'Highest quota', incomeOrder: 'Highest income', count: 'Vacancies',
-    agencies: 'Agencies', quota: 'Total openings', opening: 'Openings', quotaNote: 'Use the number of openings to compare vacancies. Applicant counts are unavailable.',
+    competitionOrder: 'Lowest estimated competition',
+    agencies: 'Agencies', quota: 'Total openings', opening: 'Openings', quotaNote: 'Estimated competition is the number of eligible majors divided by the number of openings. Applicant counts are unavailable.',
     previous: 'Previous', next: 'Next', official: 'Official SSCASN vacancies',
     close: 'Close', snapshot: 'BKN data as of', details: 'View details', save: 'Save',
     unsave: 'Remove from saved', requirements: 'Requirements', income: 'Income range',
@@ -102,7 +117,7 @@ let previewRequested = false;
 let detailTrigger;
 const pageSize = 24;
 const questions = ['education', 'age', 'location', 'type'];
-const advancedFields = ['agency', 'test', 'salaryMin', 'salaryMax'];
+const advancedFields = ['agency', 'test', 'selectionFilter', 'salaryMin', 'salaryMax'];
 const fields = [...questions, ...advancedFields];
 const desktopDetail = matchMedia('(min-width: 70rem)');
 const mobile = matchMedia('(max-width: 48rem)');
@@ -168,6 +183,7 @@ function filterRows() {
   const type = $('type').value;
   const agency = $('agency').value;
   const test = $('test').value;
+  const selectionFilter = $('selectionFilter').value;
   const min = $('salaryMin').value ? $('salaryMin').valueAsNumber : null;
   const max = $('salaryMax').value ? $('salaryMax').valueAsNumber : null;
   const invalidIncome = !$('salaryMin').validity.valid || !$('salaryMax').validity.valid ||
@@ -176,7 +192,7 @@ function filterRows() {
   $('salary-error').textContent = invalidIncome ? t('salaryError') : '';
   if (invalidIncome) return [];
   const age = $('age').validity.valid ? $('age').valueAsNumber : NaN;
-  const terms = normalize($('search').value).split(' ').filter(Boolean);
+  const matchesSearch = searchMatcher(normalize($('search').value), optionValues.education);
   const exactEducation = optionValues.education.has(education);
   const exactLocation = optionValues.location.has(location);
   const matching = rows.filter(row => (
@@ -184,16 +200,18 @@ function filterRows() {
     matchesType(row, type) &&
     (!agency || row.instansi === agency) &&
     (!test || row.english === test) &&
+    matchesSelectionStages(row, selectionFilter) &&
     matchesIncome(row, min, max) &&
     (!education || row.educationKeys.some(key => exactEducation ? key === education : key.includes(education))) &&
     (!location || (exactLocation ? row.locationKey === location : row.locationKey.includes(location))) &&
     (Number.isNaN(age) || ((row.usia_min == null || age >= row.usia_min) &&
       (row.usia_max == null || age <= row.usia_max))) &&
-    terms.every(term => row.searchKey.includes(term))
+    matchesSearch(row)
   ));
   const sort = $('sort').value;
   if (sort === 'quota') matching.sort((a, b) => b.jumlah - a.jumlah);
   if (sort === 'income') matching.sort((a, b) => (b.penghasilan_max ?? -1) - (a.penghasilan_max ?? -1));
+  if (sort === 'competition') matching.sort((a, b) => a.competition - b.competition || 0);
   return matching;
 }
 
@@ -571,6 +589,22 @@ function renderDetail(row, content, titleId, summary = false) {
   detail('test', t(row.english));
   detail('income', range(row.penghasilan_min, row.penghasilan_max, money));
   if (summary) return;
+  if (row.jenis_pengadaan === 'CPNS') {
+    const selection = row.selection;
+    const stages = detail('selection');
+    element(stages, 'p', t('selectionStages'));
+    if (selection) element(stages, 'p', selection.description).lang = 'id';
+    if (!selection || selection.needsReview) {
+      const notice = element(stages, 'p');
+      element(notice, 'strong', t('selectionReview'), 'tag');
+    }
+    const source = element(stages, 'a', t(selection?.copy ? 'selectionCopy' : 'selectionSource'));
+    source.href = selection?.source ?? nationalSelectionSource;
+    if (selection?.extraSource) {
+      stages.append(' · ');
+      element(stages, 'a', t(selection.copy ? 'selectionSource' : 'selectionCopy')).href = selection.extraSource;
+    }
+  }
   const education = detail('education', row.educations.length ? null : t('missing'), row.educations.length);
   if (row.educations.length) {
     const items = element(education, 'ul');
@@ -598,11 +632,14 @@ try {
   const data = await response.json();
   rows = data.rows.map(row => {
     const educations = splitEducation(row.nama_pendidikan);
+    const educationKeys = educations.map(normalize);
     return {
       ...row,
       english: englishRequirement(row.persyaratan),
+      selection: selectionFor(row),
       educations,
-      educationKeys: educations.map(normalize),
+      educationKeys,
+      competition: competitionScore(educationKeys, row.jumlah),
       locationKey: normalize(row.lokasi_formasi),
       searchKey: normalize([row.nama_jabatan, row.nama_pendidikan, row.lokasi_formasi, row.instansi].join(' '))
     };
