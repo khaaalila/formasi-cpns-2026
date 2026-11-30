@@ -16,7 +16,7 @@ test('stage filters distinguish the CPNS sequence from confirmed SKB methods', (
   assert.equal(matches('Badan Gizi Nasional', 'additionalTests'), false);
 });
 
-test('CPNS selection information identifies the agency awaiting SKB details', () => {
+test('CPNS selection information identifies agencies awaiting SKB details', () => {
   const pendingAgencies = new Set();
   for (const row of rows) {
     const selection = selectionFor(row);
@@ -27,7 +27,11 @@ test('CPNS selection information identifies the agency awaiting SKB details', ()
     assert(selection.description, row.instansi);
     assert.equal(new URL(selection.source).protocol, 'https:');
   }
-  assert.deepEqual([...pendingAgencies], ['Kementerian Imigrasi dan Pemasyarakatan']);
+  assert.deepEqual([...pendingAgencies].sort(), [
+    'Badan Intelijen Negara',
+    'Kementerian Imigrasi dan Pemasyarakatan',
+    'Kementerian Kesehatan'
+  ]);
   assert.equal(selectionFor({ jenis_pengadaan: 'PPPK', instansi: 'Kementerian Agama' }), null);
 });
 
