@@ -9,17 +9,17 @@ Cari formasi lintas instansi dalam Bahasa Indonesia atau English. Gunakan screen
 
 ## Data
 
-Data terakhir diambil pada **1 Desember 2026 pukul 06.46 WIB** dari [endpoint JSON BKN](https://api-rekrutmen.bkn.go.id/portal/api/spf). Snapshot [`docs/formasi.json`](docs/formasi.json) mencakup event **Seleksi CASN Nasional 2026** dengan **20.200 formasi**, **21 instansi**, dan **129.311 kebutuhan**. Situs membaca snapshot tersebut saat dibuka. Jumlah pelamar per formasi tidak tersedia di snapshot.
+Data terakhir diambil pada **2 Desember 2026 pukul 08.27 WIB** dari [portal SSCASN BKN](https://sscasn.bkn.go.id/daftar-formasi/). Snapshot [`docs/formasi.json`](docs/formasi.json) mencakup event **Seleksi CASN Nasional 2026** dengan **21.429 formasi**, **22 instansi**, dan **132.498 kebutuhan**. Situs membaca snapshot tersebut saat dibuka. Jumlah pelamar per formasi tidak tersedia di snapshot.
 
 Periksa pengumuman dan ketentuan terbaru di [portal resmi SSCASN](https://sscasn.bkn.go.id/daftar-formasi/).
 
 ### Memperbarui snapshot BKN
 
-1. Buka daftar formasi resmi SSCASN di Firefox. Buka **Developer Tools → Network**, muat ulang halaman, lalu cari permintaan `/portal/api/spf`. Pastikan statusnya **200**, klik kanan permintaan dan pilih **Copy → Copy Response**. Simpan respons sebagai `/tmp/bkn-spf.json` dalam UTF-8 dan catat tanggal serta jam pengambilan dalam WIB. Akses langsung lewat `curl` pernah mendapat HTTP 403.
+1. Buka daftar formasi resmi SSCASN di Firefox. Buka **Developer Tools → Network**, muat ulang halaman, lalu cari permintaan yang jalurnya diawali `/portal/api/spf`. Portal dapat menambahkan ID event ke jalur tersebut. Pastikan statusnya **200**, klik kanan permintaan dan pilih **Copy → Copy Response**. Simpan respons sebagai `/tmp/bkn-spf.json` dalam UTF-8 dan catat tanggal serta jam pengambilan dalam WIB. Akses langsung lewat `curl` pernah mendapat HTTP 403.
 2. Dari direktori repositori, jalankan perintah berikut dengan tanggal pengambilan dalam format `YYYY-MM-DD`. Perintah menyaring **Seleksi CASN Nasional 2026**, mempertahankan struktur snapshot lama, dan menulis kandidat ke `/tmp/formasi-baru.json`.
 
    ```bash
-   python3 - 2026-11-30 <<'PY'
+   python3 - 2026-12-02 <<'PY'
    import json
    import sys
    from datetime import date
@@ -37,6 +37,8 @@ Periksa pengumuman dan ketentuan terbaru di [portal resmi SSCASN](https://sscasn
        if sumber['nama_event'] != 'Seleksi CASN Nasional 2026':
            continue
        baris = {kolom: sumber[kolom] for kolom in tipe}
+       if baris['nama_pendidikan'] is None:
+           baris['nama_pendidikan'] = ''
        baris['persyaratan'] = [
            {kolom: syarat[kolom] for kolom in ('nama', 'mandatory')}
            for syarat in baris['persyaratan'] or []
@@ -69,7 +71,7 @@ Periksa pengumuman dan ketentuan terbaru di [portal resmi SSCASN](https://sscasn
 
 ### Memperbarui rincian tahapan seleksi
 
-Snapshot BKN menyediakan `jenis_pengadaan`, `instansi`, dan `nama_jabatan`. Alur umum CPNS berasal dari [pengumuman BKN](https://www.bkn.go.id/dimulai-27-november-bkn-siapkan-proses-pendaftaran-casn-2026-2027-yang-lebih-sederhana-mudah-dan-transparan/). Rincian SKB disimpan di [`docs/selection.mjs`](docs/selection.mjs) dan ditampilkan di **Lihat detail**. Modul tersebut memuat ringkasan dan tautan untuk 18 dari 21 instansi pada snapshot 1 Desember 2026. Formasi Badan Intelijen Negara, Kementerian Imigrasi dan Pemasyarakatan, dan Kementerian Kesehatan menampilkan alur umum CPNS, tautan BKN, dan flag **Cek lagi ke sumber** karena rincian SKB instansinya belum terverifikasi.
+Snapshot BKN menyediakan `jenis_pengadaan`, `instansi`, dan `nama_jabatan`. Alur umum CPNS berasal dari [pengumuman BKN](https://www.bkn.go.id/dimulai-27-november-bkn-siapkan-proses-pendaftaran-casn-2026-2027-yang-lebih-sederhana-mudah-dan-transparan/). Rincian SKB disimpan di [`docs/selection.mjs`](docs/selection.mjs) dan ditampilkan di **Lihat detail**. Modul tersebut memuat ringkasan dan tautan untuk 18 dari 22 instansi pada snapshot 2 Desember 2026. Formasi Badan Intelijen Negara, Kementerian Imigrasi dan Pemasyarakatan, Kementerian Kesehatan, dan Kementerian Pendidikan Dasar dan Menengah menampilkan alur umum CPNS, tautan BKN, dan flag **Cek lagi ke sumber** karena rincian SKB instansinya belum terverifikasi.
 
 1. Setelah menyiapkan snapshot baru, jalankan perintah berikut dari direktori repositori untuk mendapatkan daftar instansi dan jabatan yang perlu dicocokkan.
 

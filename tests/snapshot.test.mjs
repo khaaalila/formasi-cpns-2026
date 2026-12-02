@@ -14,7 +14,7 @@ test('education search matches a single qualification and preserves general sear
   }));
   const options = new Set(indexed.flatMap(row => row.educationKeys));
   const expected = indexed.filter(row => row.educationKeys.includes(query));
-  assert.equal(expected.length, 116);
+  assert.equal(expected.length, 117);
   assert.deepEqual(indexed.filter(searchMatcher(query, options)), expected);
   assert.deepEqual(indexed.filter(searchMatcher(query.replace('s-1', 's1'), options)), expected);
   const partial = searchMatcher('s-1 pendidikan guru pendidikan anak usia', options);
@@ -31,16 +31,17 @@ test('competition uses distinct eligible majors per opening and puts missing dat
 });
 
 test('snapshot agrees with published BKN totals', () => {
-  assert.equal(date, '2026-12-01');
-  assert.equal(rows.length, 20200);
+  assert.equal(date, '2026-12-02');
+  assert.equal(rows.length, 21429);
   assert.equal(new Set(rows.map(row => row.id)).size, rows.length);
-  assert.equal(new Set(rows.map(row => row.instansi)).size, 21);
-  assert.equal(quota(rows), 129311);
+  assert.equal(new Set(rows.map(row => row.instansi)).size, 22);
+  assert.equal(quota(rows), 132498);
+  assert.equal(rows.filter(row => row.nama_pendidikan === '').length, 97);
 });
 
 test('English labels distinguish required, unlisted, optional, and missing evidence', () => {
   assert.equal(rows.filter(row => englishRequirement(row.persyaratan) === 'requiredTest').length, 233);
-  assert.equal(rows.filter(row => englishRequirement(row.persyaratan) === 'unlistedTest').length, 19967);
+  assert.equal(rows.filter(row => englishRequirement(row.persyaratan) === 'unlistedTest').length, 21196);
   assert.equal(englishRequirement([{ nama: 'Sertifikat IELTS', mandatory: 0 }]), 'listedTest');
   assert.equal(englishRequirement([]), 'unknownTest');
   assert.equal(englishRequirement([{ nama: 'Sertifikat bahasa Prancis', mandatory: 1 }]), 'unlistedTest');
@@ -48,9 +49,9 @@ test('English labels distinguish required, unlisted, optional, and missing evide
 
 test('special vacancies use the official vacancy type', () => {
   const special = rows.filter(row => matchesType(row, 'special'));
-  assert.equal(special.length, 1059);
-  assert.equal(quota(special), 2861);
-  assert.equal(special.filter(row => matchesType(row, 'PENYANDANG DISABILITAS')).length, 357);
+  assert.equal(special.length, 1123);
+  assert.equal(quota(special), 2925);
+  assert.equal(special.filter(row => matchesType(row, 'PENYANDANG DISABILITAS')).length, 421);
   assert.equal(special.filter(row => matchesType(row, 'LULUSAN TERBAIK')).length, 115);
   assert.equal(special.filter(row => matchesType(row, 'PUTRA/PUTRI PAPUA')).length, 587);
 });
@@ -59,7 +60,7 @@ test('income uses inclusive overlap and excludes missing amounts when filtered',
   assert.equal(rows.filter(row => matchesIncome(row, 19_000_000, 19_000_000)).length, 23);
   assert.equal(rows.filter(row => matchesIncome(row, 19_000_001, 20_000_000)).length, 0);
   assert.equal(rows.filter(row => matchesIncome(row, 10_000_000, null)).length, 10153);
-  assert.equal(rows.filter(row => matchesIncome(row, null, 10_000_000)).length, 20141);
+  assert.equal(rows.filter(row => matchesIncome(row, null, 10_000_000)).length, 21370);
   const missing = rows.filter(row => row.penghasilan_min === null);
   assert.equal(missing.length, 2);
   assert(missing.every(row => matchesIncome(row, null, null) && !matchesIncome(row, 0, null)));

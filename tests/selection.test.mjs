@@ -30,7 +30,8 @@ test('CPNS selection information identifies agencies awaiting SKB details', () =
   assert.deepEqual([...pendingAgencies].sort(), [
     'Badan Intelijen Negara',
     'Kementerian Imigrasi dan Pemasyarakatan',
-    'Kementerian Kesehatan'
+    'Kementerian Kesehatan',
+    'Kementerian Pendidikan Dasar dan Menengah'
   ]);
   assert.equal(selectionFor({ jenis_pengadaan: 'PPPK', instansi: 'Kementerian Agama' }), null);
 });
